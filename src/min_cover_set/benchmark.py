@@ -46,7 +46,7 @@ def _reference(value):
     return dict(value)
 
 
-def _load_manifest(path: Path, exact: bool):
+def _load_manifest(path: Path):
     payload = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(payload, dict) or not isinstance(payload.get("instances"), list):
         raise ValueError("manifest must contain an instances array")
@@ -84,8 +84,6 @@ def _load_manifest(path: Path, exact: bool):
             or reference["value"] > len(instance.subsets)
         ):
             raise ValueError(f"invalid reference cardinality for {name}")
-        if exact and (len(instance.universe) > 16 or len(instance.subsets) > 20):
-            raise ValueError("--exact requires n <= 16 and m <= 20 for EVERY instance")
         entries.append((specification, instance, reference))
     return payload, entries
 
@@ -185,7 +183,23 @@ def run_experiments(manifest, output, *, seeds=tuple(range(20)), restarts=30,
     proven reference via the team's exhaustive solver and also times all four
     exact methods.
     """
-    manifest, output = Path(manifest), Path(output)
+    manifest = Path(manifest)
+    payload, entries = _load_manifest(manifest)
+    return _run_loaded_experiments(
+        payload, entries, hashlib.sha256(manifest.read_bytes()).hexdigest(), output,
+        seeds=seeds, restarts=restarts, rcl_size=rcl_size, repeats=repeats,
+        exact=exact, overwrite=overwrite,
+    )
+
+
+def _run_loaded_experiments(payload, entries, manifest_sha256, output, *,
+                            seeds=tuple(range(20)), restarts=30, rcl_size=3,
+                            repeats=3, exact=False, overwrite=False):
+    """Run already constructed instances without serializing their inputs."""
+    output = Path(output)
+    if exact and any(len(instance.universe) > 16 or len(instance.subsets) > 20
+                     for _, instance, _ in entries):
+        raise ValueError("--exact requires n <= 16 and m <= 20 for EVERY instance")
     seeds = tuple(seeds)
     if not seeds or any(type(seed) is not int or seed < 0 for seed in seeds):
         raise ValueError("seeds must be nonempty nonnegative integers")
@@ -198,11 +212,10 @@ def run_experiments(manifest, output, *, seeds=tuple(range(20)), restarts=30,
         seed=seeds[0], restarts=restarts, rcl_size=rcl_size)
     if output.exists() and (not output.is_dir() or (any(output.iterdir()) and not overwrite)):
         raise ValueError("output exists and is not empty; choose a new directory or --overwrite")
-    payload, entries = _load_manifest(manifest, exact)
     metadata = _environment()
     metadata.update({
         "started_utc": datetime.now(timezone.utc).isoformat(), "manifest": payload,
-        "manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+        "manifest_sha256": manifest_sha256,
         "configuration": {"seeds": seeds, "restarts": restarts, "rcl_size": rcl_size,
                           "deterministic_repeats": repeats, "exact": exact,
                           "warmups_per_algorithm": 1, "schedule_seed": 0},

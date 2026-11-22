@@ -106,7 +106,6 @@ randomized Greedy:
 
 ```bash
 python -m unittest discover -s tests -v
-python scripts/fetch_benchmarks.py
 python -m min_cover_set.benchmark experiments/small_exact.json --exact --output results/small_exact
 python -m min_cover_set.benchmark experiments/artificial.json --output results/artificial
 python -m min_cover_set.benchmark experiments/benchmarks.json --output results/benchmarks
@@ -116,6 +115,65 @@ The runner uses 20 independent solver seeds and 3 deterministic timing repeats b
 default. It writes raw runs, summary statistics, actual selected subset names and
 environment metadata. Use a new output directory or explicitly pass `--overwrite`.
 Only unit-cost OR-Library row-format data are accepted; weighted inputs are rejected.
+
+## Comparing on OR-Library
+
+Open [notebook 04](notebooks/04_orlibrary_comparison.ipynb) after installing the
+notebook extra (`python -m pip install -e ".[notebook]"`). **Run All** generates
+the projections in memory, runs the six solvers against both experiment groups,
+and displays tables and figures inline. No per-projection input files are
+written. Set `SAVE_RESULTS = True` in the notebook to retain the CSVs, figures,
+and run metadata under `results/`; otherwise they stay in a temporary folder.
+
+The original benchmark files are included; no download is required. To run
+the same workflow from the repository root without Jupyter:
+
+```bash
+python -m min_cover_set.benchmark_comparison project experiments/benchmarks.json --output results/orlib_projected
+python -m min_cover_set.benchmark_comparison full experiments/benchmarks.json --output results/orlib_full --timeout 30
+```
+
+- **Projections:** All six methods run on the same 81 subproblems (9 source files,
+  3 size profiles: 8 x 12, 12 x 16, 16 x 20, and 3 sampling seeds: 11, 22, 33).
+  Sample columns uniformly, resampling if their union cannot supply enough rows;
+  sample rows uniformly from that union. This conditions on feasibility and can
+  change density and difficulty. The manifest records the source file hash, the
+  selected source row and column IDs, and the seed. The files preserve the
+  selected incidences but are **not** original benchmark instances. Brute Force
+  computes a fresh optimum for each projection; the full-file reference does not
+  apply. Sampling provenance is embedded in `environment.json`; the CLI
+  measurements are saved directly under `results/orlib_projected/`.
+- **Originals:** The default runs both Greedy variants and both Branch and Bound
+  variants on all nine unchanged benchmarks. Each trial starts a separate
+  process, sequentially, and has the same wall-clock deadline (including worker
+  startup and validation). `time_ms` measures only completed solver calls.
+  `runs.csv` is flushed after each trial; `solutions.jsonl` lists only validated
+  solutions. Statuses distinguish `optimal`, `feasible`, `timeout`,
+  `resource_limit`, `error`, and `not_run`. A timeout does not report an
+  incumbent. The defaults use one trial per deterministic method and three
+  solver seeds for Randomized Greedy. Set `--repeats` and `--solver-seeds`
+  explicitly for a final experiment.
+
+To test all six methods under a time budget on full-size files, append
+`--algorithms greedy randomized_greedy brute_force dynamic_programming branch_and_bound binary_branch_and_bound`
+to the second command. DP also stops at `--max-dp-states` (default 100,000):
+this is a state cap, not a byte limit. Do not treat a limit as a poor-quality
+solution. Use a new output directory for each run.
+
+```bash
+python -m pip install -e ".[notebook]"
+python -m min_cover_set.benchmark_plots results/orlib_projected/runs.csv --output results/orlib_projected/plots
+python -m min_cover_set.benchmark_plots results/orlib_full/runs.csv --output results/orlib_full/plots
+```
+
+The projection plot shows the median and interquartile range across instances
+by source family and size, after taking the median across trials on each
+instance. For full-size cases, use the completion matrix first, then compare
+runtimes on common completed cases: `paired_vs_greedy.csv`, when available,
+reports the ratio of median runtimes and subsets saved relative to Greedy
+on the same original file. The trade-off plot separates optimality gaps from
+signed gaps to historical best-known bounds; missing and unfinished runs have
+no quality score.
 
 ## Jupyter Notebook
 
@@ -156,8 +214,8 @@ strictly smaller complete cover replaces the incumbent.
 - Cardinalities satisfy `OPT <= randomized_greedy <= greedy`.
 - Exact solvers are used as independent references on small instances.
 
-The test suite covers all 512 incidence matrices of size 3×3, generated small
-instances, seed reproducibility and benchmark output.
+The test suite covers all 512 incidence matrices of size 3×3, projection
+reproducibility, original file checksums, and bounded benchmark outcomes.
 Benchmark summaries distinguish proven optima from historical best-known upper
 bounds; missing references remain unset. References and original input hashes
 are recorded in `experiments/benchmarks.json` and `data/benchmarks/sources.json`.

@@ -8,9 +8,9 @@ The bytes were obtained from its original source,
 No costs, rows, columns or subset names in the source files were rewritten.
 
 `sources.json` records original URLs, retrieval time, dimensions and SHA-256
-hashes. `python scripts/fetch_benchmarks.py` validates all costs, dimensions and
-hashes; it downloads missing files and refuses changed bytes. The files are
-included so the recorded experiments can run without network access.
+hashes. The test suite validates the bundled files against these dimensions and
+hashes, and the parser rejects any non-unit costs. The files are included so
+the recorded experiments can run without network access.
 
 The reader maps row `i` to element `i-1` and column `j` to named subset `Sj`.
 The source header gives row count, column count, one cost per column, then the
