@@ -4,7 +4,8 @@ const $ = (id) => document.getElementById(id);
 const form = $("settings-form");
 const canvas = $("map");
 const context = canvas.getContext("2d");
-const modes = { generated: 2, geographic: 8 };
+const radii = new Map([["generated", 2]]);
+const defaultAlgorithms = new Set(["greedy", "randomized_greedy", "binary_branch_and_bound"]);
 const statusLabels = {
   optimal: "Optimal", feasible: "Feasible", infeasible: "Infeasible",
   timeout: "Timeout", resource_limit: "Resource limit", error: "Error",
@@ -12,10 +13,10 @@ const statusLabels = {
 const completed = new Set(["optimal", "feasible"]);
 const number = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
 let options;
-let coverageMode = "generated";
-let view = "coverage";
+let coverageMode = "geographic";
 let instance;
 let results = [];
+let comparison;
 let selectedResult;
 let selectedSite;
 let hits = [];
@@ -43,11 +44,6 @@ function externalLink(label, url) {
   }
 }
 
-function updateCases() {
-  const group = options.experiments.find((dataset) => dataset.id === $("dataset").value);
-  $("case").replaceChildren(...(group?.cases ?? []).map(({ id, label }) => new Option(label, id)));
-}
-
 function populate(data) {
   options = data;
   $("algorithm-options").replaceChildren(...options.algorithms.map((algorithm) => {
@@ -57,74 +53,52 @@ function populate(data) {
     checkbox.type = "checkbox";
     checkbox.name = "algorithm";
     checkbox.value = algorithm.id;
-    checkbox.checked = ["greedy", "randomized_greedy"].includes(algorithm.id);
+    checkbox.checked = defaultAlgorithms.has(algorithm.id);
     label.append(checkbox, element("span", algorithm.label), element("span", algorithm.exact ? "Exact" : "Heuristic"));
     return label;
   }));
-  $("dataset").replaceChildren(...options.experiments.map(({ id, label }) => new Option(label, id)));
-  updateCases();
-  modes.geographic = options.geography.default_radius ?? modes.geographic;
-  $("geography-name").textContent = options.geography.name;
-  $("geography-description").textContent = options.geography.description;
-  for (const { label, url } of options.geography.sources ?? []) {
-    const link = externalLink(label, url);
-    if (link) {
-      const item = element("li");
-      item.append(link);
-      $("geography-sources").append(item);
-    }
-  }
+  $("city").replaceChildren(...options.cities.map(({ id, name }) => new Option(name, id)));
+  $("city").value = options.cities.some(({ id }) => id === "lyon") ? "lyon" : options.cities[0].id;
+  for (const city of options.cities) radii.set(city.id, city.default_radius);
 }
 
-function currentMode() {
-  return view === "experiments" ? "experiment" : coverageMode;
+function radiusKey() {
+  return coverageMode === "geographic" ? $("city").value : "generated";
+}
+
+function currentCity() {
+  return coverageMode === "geographic" ? options?.cities.find(({ id }) => id === $("city").value) : null;
 }
 
 function updateRadius() {
   const geographic = coverageMode === "geographic";
-  const input = $("radius");
-  input.max = geographic ? 100 : 25;
-  input.step = geographic ? "0.5" : "0.25";
-  input.value = modes[coverageMode];
-  $("radius-label").textContent = number.format(input.valueAsNumber);
+  const maximum = geographic ? 100 : 25;
+  const value = radii.get(radiusKey());
+  for (const id of ["radius", "radius-value"]) {
+    $(id).max = maximum;
+    $(id).value = value;
+  }
   $("radius-unit").textContent = geographic ? "km" : "grid units";
 }
 
-function switchView() {
-  const experiments = view === "experiments";
+function renderControls() {
   const geographic = coverageMode === "geographic";
-  $("page-title").textContent = experiments ? "Explore solver performance" : "Plan wireless coverage";
-  $("page-description").textContent = experiments
-    ? "Compare the runtime and solution size of each algorithm on the same instance."
-    : "Find the smallest set of candidate sites that can cover every target.";
-  $("settings-title").textContent = experiments ? "Experiment" : "Scenario";
-  $("coverage-inputs").hidden = experiments;
-  $("experiment-inputs").hidden = !experiments;
+  const city = currentCity();
   $("generated-fields").hidden = geographic;
   $("geographic-fields").hidden = !geographic;
-  for (const field of $("generated-fields").querySelectorAll("input")) {
-    field.disabled = experiments || geographic;
+  $("geography-description").textContent = city?.description ?? "";
+  $("geography-sources").replaceChildren();
+  for (const { label, url } of city?.sources ?? []) {
+    const link = externalLink(label, url);
+    if (!link) continue;
+    const item = element("li");
+    item.append(link);
+    $("geography-sources").append(item);
   }
-  $("map-card").hidden = experiments;
-  $("experiment-card").hidden = !experiments;
-  $("target-metric-label").textContent = experiments ? "Universe size" : "Targets";
-  $("candidate-metric-label").textContent = experiments ? "Candidate subsets" : "Candidate sites";
-  $("quality-metric-label").textContent = experiments ? "Incidence density" : "Coverable targets";
-  $("cardinality-label").textContent = experiments ? "Subsets selected" : "Sites selected";
-  $("solution-label").textContent = experiments ? "Selected subsets" : "Selected sites";
-  $("comparison-description").textContent = experiments
-    ? "Select a completed result to inspect its subsets."
-    : "Select a completed result to highlight it on the map.";
-  $("map-subtitle").textContent = geographic ? options?.geography.name ?? "Real geography" : "Generated grid";
+  $("map-subtitle").textContent = city?.name ?? "Generated grid";
   $("radius-description").textContent = geographic
     ? "Equal site costs. The distance model omits terrain, interference and measured signal strength."
     : "Coverage uses a straight-line distance from each site.";
-  for (const button of document.querySelectorAll("button[data-view]")) {
-    const active = button.dataset.view === view;
-    button.classList.toggle("active", active);
-    if (active) button.setAttribute("aria-current", "page");
-    else button.removeAttribute("aria-current");
-  }
   for (const button of document.querySelectorAll("button[data-mode]")) {
     button.setAttribute("aria-pressed", String(button.dataset.mode === coverageMode));
   }
@@ -136,16 +110,11 @@ function selectedAlgorithms() {
 }
 
 function payload() {
-  const mode = currentMode();
-  const data = { mode, algorithms: selectedAlgorithms() };
-  if (mode === "experiment") {
-    return { ...data, dataset: $("dataset").value, case: $("case").value };
-  }
-  if (mode === "geographic") return { ...data, radius: $("radius").valueAsNumber };
+  const data = { mode: coverageMode, algorithms: selectedAlgorithms(), radius: $("radius-value").valueAsNumber };
+  if (coverageMode === "geographic") return { ...data, city: $("city").value };
   return {
     ...data, width: $("width").valueAsNumber, height: $("height").valueAsNumber,
     candidates: $("candidates").valueAsNumber, seed: $("seed").valueAsNumber,
-    radius: $("radius").valueAsNumber,
   };
 }
 
@@ -158,8 +127,13 @@ function setNotice(text, error = false) {
 
 function setSolving(active) {
   solving = active;
-  $("run").disabled = active || !options || !selectedAlgorithms().length;
+  const geographic = coverageMode === "geographic";
   for (const checkbox of $("algorithm-options").querySelectorAll("input")) checkbox.disabled = active;
+  for (const field of $("generated-fields").querySelectorAll("input")) field.disabled = active || geographic;
+  for (const button of form.querySelectorAll("button[data-mode]")) button.disabled = active;
+  $("city").disabled = active || !geographic;
+  $("radius").disabled = $("radius-value").disabled = active;
+  $("run").disabled = active || !options || !selectedAlgorithms().length || !form.checkValidity();
   $("run").setAttribute("aria-busy", String(active));
   $("run").querySelector("span").textContent = active ? "Running comparison…" : "Run comparison";
   document.querySelector(".comparison").setAttribute("aria-busy", String(active));
@@ -172,18 +146,23 @@ function stopRequest() {
   setSolving(false);
 }
 
-function clearScenario(message = "Updating scenario…") {
-  instance = undefined;
+function resetComparison(message) {
   results = [];
+  comparison = undefined;
   selectedResult = undefined;
   selectedSite = undefined;
-  $("result-empty").textContent = "Run the selected algorithms to compare their solutions.";
-  $("map-empty").textContent = message;
-  $("instance-name").textContent = message;
+  $("result-empty").textContent = message;
   $("map-tooltip").hidden = true;
+  renderResults();
+  updateMapSubtitle();
+}
+
+function clearScenario(message = "Updating scenario…") {
+  instance = undefined;
+  resetComparison("Run the selected algorithms to compare their solutions.");
+  $("map-empty").textContent = message;
   setNotice("");
   renderInstance();
-  renderResults();
 }
 
 function queuePreview(immediate = false) {
@@ -204,12 +183,8 @@ async function requestScenario(action) {
   const controller = new AbortController();
   requestController = controller;
   if (isSolve) {
-    results = [];
-    selectedResult = undefined;
-    selectedSite = undefined;
     setSolving(true);
-    $("result-empty").textContent = "Running the selected algorithms…";
-    renderResults();
+    resetComparison("Running the selected algorithms…");
     drawMap();
   }
   try {
@@ -224,7 +199,9 @@ async function requestScenario(action) {
     if (requestController !== controller) return;
     instance = data.instance;
     results = data.results ?? [];
-    selectedResult = results.find((result) => completed.has(result.status));
+    comparison = data.comparison;
+    const best = results.filter((result) => comparison?.best_algorithms.includes(result.algorithm));
+    selectedResult = best.find((result) => result.status === "optimal") ?? best[0];
     selectedSite = undefined;
     renderInstance();
     renderResults();
@@ -242,29 +219,12 @@ async function requestScenario(action) {
   }
 }
 
-function renderReference(reference) {
-  const line = $("reference-line");
-  line.replaceChildren();
-  line.hidden = !reference || reference.kind === "unknown";
-  if (line.hidden) return;
-  const label = reference.kind === "optimal" ? "Known optimum" : "Published best-known value";
-  line.append(element("strong", `${label} · ${reference.value}`));
-  if (!reference.source) return;
-  const url = reference.source.match(/https?:\/\/[^\s]+$/)?.[0];
-  const note = url ? reference.source.slice(0, -url.length).trim() : reference.source;
-  if (note) line.append(document.createTextNode(` — ${note}`));
-  const link = url && externalLink("Source", url);
-  if (link) line.append(document.createTextNode(" "), link);
-}
-
 function renderInstance() {
-  const experiment = view === "experiments";
   const gap = instance?.uncoverable?.length ?? 0;
   $("target-count").textContent = instance ? number.format(instance.n) : "–";
   $("candidate-count").textContent = instance ? number.format(instance.m) : "–";
-  const percentage = instance ? 100 * instance.density : 0;
   const coverable = instance ? `${number.format(instance.n - gap)} / ${number.format(instance.n)}` : "–";
-  $("quality-stat").textContent = experiment ? (instance ? `${number.format(percentage)}%` : "–") : coverable;
+  $("quality-stat").textContent = coverable;
   $("quality-stat").toggleAttribute("data-warning", Boolean(gap));
   $("map-empty").hidden = Boolean(instance);
   const notes = instance?.source_notes ?? [];
@@ -272,7 +232,6 @@ function renderInstance() {
   $("map-note-list").replaceChildren(...notes.map((note) => element("li", note)));
   if (instance) {
     updateMapSubtitle();
-    $("instance-name").textContent = instance.family ? `${instance.label} · ${instance.family}` : instance.label;
     setNotice("");
     if (gap) {
       const firstGaps = instance.targets.filter((target) => instance.uncoverable.includes(target.id)).slice(0, 3);
@@ -283,14 +242,17 @@ function renderInstance() {
       setNotice(`${gap} ${gap === 1 ? "target has" : "targets have"} no candidate within range.${exampleText} Increase the radius or change the scenario.`);
     }
   }
-  renderReference(instance?.reference);
   drawMap();
 }
 
 function updateMapSubtitle() {
-  if (!instance) return;
+  if (!instance) {
+    $("map-subtitle").textContent = currentCity()?.name ?? "Generated grid";
+    return;
+  }
   const solution = selectedResult ? ` · ${selectedResult.label}` : "";
-  $("map-subtitle").textContent = `${instance.label}${solution}`;
+  const radius = `${number.format(instance.radius)} ${instance.unit}`;
+  $("map-subtitle").textContent = `${instance.label} · ${radius}${solution}`;
 }
 
 function formatTime(value) {
@@ -313,10 +275,31 @@ function selectResult(result) {
   drawMap();
 }
 
+function renderComparison() {
+  $("comparison-metrics").hidden = !comparison;
+  $("view-results").hidden = !comparison;
+  if (!comparison) return;
+
+  const { best_cardinality, baseline_kind, fastest_algorithm, fastest_time_ms, completed, attempted } = comparison;
+  const baseline = baseline_kind === "optimal" ? "Proven optimum" : "Best found in this run";
+  const siteUnit = best_cardinality === 1 ? "site" : "sites";
+  $("best-cardinality").textContent = best_cardinality == null ? "–" : `${number.format(best_cardinality)} ${siteUnit}`;
+  $("baseline-label").textContent = best_cardinality == null ? "No valid cover" : baseline;
+  $("fastest-time").textContent = formatTime(fastest_time_ms);
+  $("fastest-name").textContent = results.find((result) => result.algorithm === fastest_algorithm)?.label ?? "No valid cover";
+  $("completed-count").textContent = `${completed} / ${attempted}`;
+  $("completion-note").textContent = completed === attempted ? "All methods returned a cover" : `${attempted - completed} without a valid cover`;
+  $("comparison-footnote").textContent = best_cardinality == null
+    ? "Solver time and coverage are shown for methods that returned a valid cover."
+    : `Extra sites compares each cover with the ${baseline.toLowerCase()}. Time measures one solver run.`;
+}
+
 function renderResults() {
   const available = Boolean(results.length);
   $("result-empty").hidden = available;
   $("result-table").hidden = !available;
+  $("comparison-footnote").hidden = !available;
+  renderComparison();
   $("result-body").replaceChildren(...results.map((result) => {
     const row = element("tr");
     const active = result === selectedResult;
@@ -344,9 +327,16 @@ function renderResults() {
     pill.dataset.state = result.status;
     status.append(pill);
     const cardinality = element("td", result.cardinality == null ? "–" : number.format(result.cardinality));
+    const coverage = element("td", result.coverage_pct == null ? "–" : `${number.format(result.coverage_pct)}%`);
+    if (result.covered_targets != null) {
+      const count = element("small", `${number.format(result.covered_targets)} / ${number.format(instance.n)}`);
+      count.className = "result-detail";
+      coverage.append(count);
+    }
     const time = element("td", formatTime(result.time_ms));
-    cardinality.className = time.className = "number";
-    row.append(name, status, cardinality, time);
+    const extra = element("td", result.extra_sites == null ? "–" : result.extra_sites === 0 ? "0" : `+${number.format(result.extra_sites)}`);
+    cardinality.className = coverage.className = time.className = extra.className = "number";
+    row.append(name, cardinality, coverage, time, extra, status);
     return row;
   }));
   renderSolution();
@@ -401,7 +391,7 @@ function drawMap() {
     canvas.height = Math.round(height * ratio);
   }
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  context.fillStyle = "#edf4f2";
+  context.fillStyle = "#edf4ed";
   context.fillRect(0, 0, width, height);
   if (!instance?.targets.length) return;
 
@@ -414,7 +404,7 @@ function drawMap() {
     left: Math.min(...xs), right: Math.max(...xs),
     bottom: Math.min(...ys), top: Math.max(...ys),
   };
-  const padding = Math.min(42, width * 0.13);
+  const padding = Math.min(40, width * 0.11);
   const scale = Math.min(
     (width - 2 * padding) / Math.max(1, limits.right - limits.left),
     (height - 2 * padding) / Math.max(1, limits.top - limits.bottom),
@@ -423,7 +413,7 @@ function drawMap() {
   const y = (vertical) => height / 2 - (vertical - (limits.top + limits.bottom) / 2) * scale;
   const unitStep = niceStep(40 / scale);
   const gridStep = unitStep * scale;
-  context.strokeStyle = "#d8e6e3";
+  context.strokeStyle = "#dce7dc";
   context.lineWidth = 1;
   context.beginPath();
   for (let column = x(limits.left) % gridStep; column <= width; column += gridStep) {
@@ -444,9 +434,10 @@ function drawMap() {
       context.lineTo(x(horizontal), y(vertical));
     }
     context.closePath();
-    context.fillStyle = "#dfede8b0";
+    context.fillStyle = "#d6e8d9ba";
     context.fill();
-    context.strokeStyle = "#728e87";
+    context.strokeStyle = "#657f70";
+    context.lineWidth = 1.15;
     context.stroke();
   }
 
@@ -462,8 +453,8 @@ function drawMap() {
     context.beginPath();
     context.arc(x(candidate.x), y(candidate.y), instance.radius * scale, 0, Math.PI * 2);
     const highlight = candidate.id === selectedSite;
-    context.fillStyle = highlight ? "#1c9a8140" : "#4aab9624";
-    context.strokeStyle = highlight ? "#006853" : "#26795e80";
+    context.fillStyle = highlight ? "#1c9a8150" : "#43a37e24";
+    context.strokeStyle = highlight ? "#006853" : "#26795e7d";
     context.lineWidth = highlight ? 2 : 1;
     context.fill();
     context.stroke();
@@ -494,8 +485,8 @@ function drawMap() {
     const highlight = candidate.id === selectedSite;
     const size = highlight ? 10 : selected ? 8 : 6;
     context.lineWidth = selected ? 1.5 : 1.1;
-    context.strokeStyle = highlight ? "#07355b" : selected ? "#134e86" : "#557297";
-    context.fillStyle = highlight ? "#1f5996" : selected ? "#286eac" : "#f8fbff";
+    context.strokeStyle = highlight ? "#38275b" : selected ? "#51437f" : "#685f91";
+    context.fillStyle = highlight ? "#59468f" : selected ? "#625398" : "#f9f8ff";
     context.fillRect(px - size / 2, py - size / 2, size, size);
     context.strokeRect(px - size / 2, py - size / 2, size, size);
     const state = selected ? "selected site" : "candidate site";
@@ -567,25 +558,30 @@ canvas.addEventListener("click", (event) => {
   if (point?.id) focusSite(point.id);
 });
 
-for (const button of document.querySelectorAll("button[data-view]")) {
-  button.addEventListener("click", () => {
-    if (view === button.dataset.view) return;
-    view = button.dataset.view;
-    switchView();
-    queuePreview(true);
-  });
-}
 for (const button of document.querySelectorAll("button[data-mode]")) {
   button.addEventListener("click", () => {
-    if (coverageMode === button.dataset.mode) return;
+    if (!options || coverageMode === button.dataset.mode) return;
     coverageMode = button.dataset.mode;
-    switchView();
+    renderControls();
     queuePreview(true);
   });
 }
+$("city").addEventListener("change", () => {
+  renderControls();
+  queuePreview(true);
+});
 $("radius").addEventListener("input", () => {
-  modes[coverageMode] = $("radius").valueAsNumber;
-  $("radius-label").textContent = number.format(modes[coverageMode]);
+  const value = $("radius").valueAsNumber;
+  radii.set(radiusKey(), value);
+  $("radius-value").value = value;
+  queuePreview();
+});
+$("radius-value").addEventListener("input", () => {
+  if ($("radius-value").validity.valid) {
+    const value = $("radius-value").valueAsNumber;
+    radii.set(radiusKey(), value);
+    $("radius").value = value;
+  }
   queuePreview();
 });
 for (const field of $("generated-fields").querySelectorAll("input")) {
@@ -600,12 +596,12 @@ for (const field of $("generated-fields").querySelectorAll("input")) {
     queuePreview();
   });
 }
-$("dataset").addEventListener("change", () => {
-  updateCases();
-  queuePreview(true);
+$("algorithm-options").addEventListener("change", () => {
+  setSolving(solving);
+  if (!comparison) return;
+  resetComparison("Run a new comparison with the selected algorithms.");
+  drawMap();
 });
-$("case").addEventListener("change", () => queuePreview(true));
-$("algorithm-options").addEventListener("change", () => setSolving(solving));
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!solving && selectedAlgorithms().length && form.reportValidity()) void requestScenario("solve");
@@ -616,9 +612,8 @@ async function initialize() {
     const response = await fetch("/api/options");
     if (!response.ok) throw new Error("The local server could not load app settings.");
     populate(await response.json());
-    switchView();
-    if (currentMode() === "generated" && selectedAlgorithms().length) void requestScenario("solve");
-    else queuePreview(true);
+    renderControls();
+    queuePreview(true);
   } catch (error) {
     setNotice(error.message, true);
     $("map-empty").textContent = "Scenario unavailable.";

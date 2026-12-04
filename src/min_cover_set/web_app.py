@@ -1,8 +1,8 @@
-"""Local browser app for the set-cover planner and experiment explorer."""
+"""Local browser app for the wireless coverage planner."""
 
 import argparse
 from collections.abc import Callable
-from functools import lru_cache, partial
+from functools import lru_cache
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -12,11 +12,16 @@ from threading import Lock
 
 from data_generator import generate_grid_layout
 from .model import SetCoverInstance
-from .web_experiments import experiment_instance, experiment_options, solve_for_web, solver_options
+from .web_solvers import compare_solutions, solve_for_web, solver_options
 
 
 PACKAGE = Path(__file__).resolve().parent
 EARTH_RADIUS_KM = 6371.0088
+CITY_FILES = {
+    "lyon": "geography.json",
+    "grenoble": "geography/grenoble.json",
+    "saint-etienne": "geography/saint-etienne.json",
+}
 STATIC_ROUTES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
@@ -25,9 +30,9 @@ STATIC_ROUTES = {
 SOLVE_LOCK = Lock()
 
 
-@lru_cache(maxsize=1)
-def geography():
-    return json.loads((PACKAGE / "geography.json").read_text(encoding="utf-8"))
+@lru_cache(maxsize=len(CITY_FILES))
+def geography(city: str) -> dict:
+    return json.loads((PACKAGE / CITY_FILES[city]).read_text(encoding="utf-8"))
 
 
 def _integer(payload: dict, key: str, default: int, low: int, high: int) -> int:
@@ -97,7 +102,10 @@ def generated_planner(payload: dict) -> tuple[SetCoverInstance | None, dict]:
 
 
 def geographic_planner(payload: dict) -> tuple[SetCoverInstance | None, dict]:
-    data = geography()
+    city = payload.get("city", "lyon")
+    if not isinstance(city, str) or city not in CITY_FILES:
+        raise ValueError("Choose one of the listed cities.")
+    data = geography(city)
     radius = _radius(payload, data["default_radius"], 100)
     latitude = sum(point["latitude"] for point in data["targets"]) / len(data["targets"])
     longitude = sum(point["longitude"] for point in data["targets"]) / len(data["targets"])
@@ -114,30 +122,29 @@ def geographic_planner(payload: dict) -> tuple[SetCoverInstance | None, dict]:
     candidates = [map_point(point) for point in data["candidates"]]
     instance, coverage = _coverage(targets, candidates, radius, _great_circle_distance)
     return instance, {
-        **coverage, "label": data["name"], "mode": "geographic", "unit": "km",
+        **coverage, "label": data["name"], "mode": "geographic", "unit": "km", "city": city,
         "outline": [[project(lon, lat) for lon, lat in path] for path in data.get("outline", [])],
         "source_notes": data["source_notes"],
     }
 
 
-def _catalog(root: Path) -> dict:
-    data = geography()
+def _catalog() -> dict:
+    fields = ("name", "description", "sources", "default_radius")
     return {
-        "algorithms": solver_options(), "experiments": experiment_options(root),
-        "geography": {key: data[key] for key in ("name", "description", "sources", "default_radius")},
+        "algorithms": solver_options(),
+        "cities": [{"id": city, **{key: geography(city)[key] for key in fields}}
+                   for city in CITY_FILES],
     }
 
 
-def _run_request(root: Path, payload: dict, solve: bool) -> dict:
+def _run_request(payload: dict, solve: bool) -> dict:
     mode = payload.get("mode")
     if mode == "generated":
         instance, details = generated_planner(payload)
     elif mode == "geographic":
         instance, details = geographic_planner(payload)
-    elif mode == "experiment":
-        instance, details = experiment_instance(root, payload.get("dataset"), payload.get("case"))
     else:
-        raise ValueError("Choose a generated, geographic, or experiment instance.")
+        raise ValueError("Choose real geography or a generated grid.")
 
     results = []
     if solve:
@@ -148,14 +155,10 @@ def _run_request(root: Path, payload: dict, solve: bool) -> dict:
             results = solve_for_web(instance, payload.get("algorithms"))
         finally:
             SOLVE_LOCK.release()
-    return {"instance": details, "results": results}
+    return {"instance": details, "results": results, "comparison": compare_solutions(results) if solve else None}
 
 
 class WebHandler(BaseHTTPRequestHandler):
-    def __init__(self, *args, root: Path, **kwargs):
-        self.root = root
-        super().__init__(*args, **kwargs)
-
     def _send(self, status: HTTPStatus, body: bytes, content_type: str) -> None:
         self.send_response(status)
         self.send_header("Content-Type", content_type)
@@ -174,7 +177,7 @@ class WebHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         path = self.path.partition("?")[0]
         if path == "/api/options":
-            self._json(HTTPStatus.OK, _catalog(self.root))
+            self._json(HTTPStatus.OK, _catalog())
         elif path in STATIC_ROUTES:
             name, content_type = STATIC_ROUTES[path]
             self._send(HTTPStatus.OK, (PACKAGE / "web" / name).read_bytes(), content_type)
@@ -199,7 +202,7 @@ class WebHandler(BaseHTTPRequestHandler):
                 raise ValueError("Request contains invalid JSON.") from exc
             if not isinstance(payload, dict):
                 raise ValueError("Request must be a JSON object.")
-            result = _run_request(self.root, payload, solve=path == "/api/solve")
+            result = _run_request(payload, solve=path == "/api/solve")
         except ValueError as exc:
             self._json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
         except RuntimeError as exc:
@@ -211,18 +214,11 @@ class WebHandler(BaseHTTPRequestHandler):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765, help="loopback port (default: 8765)")
-    default_root = PACKAGE.parents[1]
-    if not (default_root / "experiments").is_dir():
-        default_root = Path.cwd()
-    parser.add_argument("--root", type=Path, default=default_root, help="path to the repository checkout")
     args = parser.parse_args()
     if not (0 <= args.port <= 65535):
         parser.error("--port must be between 0 and 65535")
-    root = args.root.resolve()
-    if not (root / "experiments" / "benchmarks.json").is_file():
-        parser.error("use --root to locate a MinimumCoverSet checkout with experiment manifests")
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", args.port), partial(WebHandler, root=root))
+        server = ThreadingHTTPServer(("127.0.0.1", args.port), WebHandler)
     except OSError as exc:
         parser.error(str(exc))
     with server:
