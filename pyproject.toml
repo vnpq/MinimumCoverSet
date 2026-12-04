@@ -10,6 +10,9 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
 
+[project.scripts]
+min-cover-ui = "min_cover_set.web_app:main"
+
 [project.optional-dependencies]
 notebook = [
     "matplotlib>=3.7",
@@ -22,6 +25,9 @@ notebook = [
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+min_cover_set = ["geography.json", "web/*.html", "web/*.css", "web/*.js"]
 
 [tool.setuptools]
 py-modules = ["data_generator"]

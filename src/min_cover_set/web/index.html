@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f3f6f7">
+  <title>Coverage Lab · Minimum Set Cover</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><i class="brand-mark" aria-hidden="true"><b></b><b></b><b></b></i><div><strong>Coverage Lab</strong><span>MINIMUM SET COVER</span></div></div>
+      <nav aria-label="Workspace">
+        <button class="nav-button active" type="button" data-view="coverage" aria-current="page">Coverage planner</button>
+        <button class="nav-button" type="button" data-view="experiments">Experiment explorer</button>
+      </nav>
+    </div>
+  </header>
+  <main id="workspace" class="workspace">
+    <div class="intro">
+      <h1 id="page-title">Plan wireless coverage</h1>
+      <p id="page-description">Find the smallest set of candidate sites that can cover every target.</p>
+    </div>
+    <div class="workspace-grid">
+      <aside class="card settings" aria-labelledby="settings-title">
+        <form id="settings-form">
+          <h2 id="settings-title">Scenario</h2>
+          <div id="coverage-inputs">
+            <div class="segments" aria-label="Data source">
+              <button type="button" data-mode="generated" aria-pressed="true">Generated grid</button>
+              <button type="button" data-mode="geographic" aria-pressed="false">Real geography</button>
+            </div>
+            <div id="generated-fields" class="input-section">
+              <div class="form-grid">
+                <label>Grid columns<input id="width" type="number" value="6" min="1" max="15" required></label>
+                <label>Grid rows<input id="height" type="number" value="5" min="1" max="15" required></label>
+                <label>Candidate sites<input id="candidates" type="number" value="18" min="1" max="30" required></label>
+                <label>Random seed<input id="seed" type="number" value="11" min="0" max="4294967295" required></label>
+              </div>
+            </div>
+            <div id="geographic-fields" class="input-section geography" hidden>
+              <strong id="geography-name"></strong>
+              <p id="geography-description"></p>
+              <ul id="geography-sources" class="source-list" aria-label="Geographic data sources"></ul>
+            </div>
+            <label class="range-label" for="radius">Coverage radius <span><output id="radius-label" for="radius">2</output> <span id="radius-unit">grid units</span></span></label>
+            <input id="radius" aria-describedby="radius-description" type="range" value="2" min="0" max="25" step="0.25">
+            <p class="hint" id="radius-description">Coverage uses a straight-line distance from each site.</p>
+          </div>
+          <div id="experiment-inputs" class="input-section" hidden>
+            <label>Dataset<select id="dataset"></select></label>
+            <label>Instance<select id="case"></select></label>
+            <p class="hint">Run a comparison on a single instance from the selected dataset.</p>
+          </div>
+          <fieldset class="solver-controls">
+            <legend>Algorithms</legend>
+            <div id="algorithm-options" class="algorithm-options"></div>
+          </fieldset>
+          <button type="submit" id="run" class="run" disabled><i class="play" aria-hidden="true"></i><span>Run comparison</span></button>
+        </form>
+      </aside>
+      <section class="main-panel" aria-label="Scenario and comparison results">
+        <div id="metrics" class="metrics" aria-label="Scenario statistics">
+          <div class="card metric"><span id="target-metric-label">Targets</span><strong id="target-count">–</strong></div>
+          <div class="card metric"><span id="candidate-metric-label">Candidate sites</span><strong id="candidate-count">–</strong></div>
+          <div class="card metric"><span id="quality-metric-label">Coverable targets</span><strong id="quality-stat">–</strong></div>
+        </div>
+        <p id="notice" class="notice" role="status" hidden></p>
+        <section class="card map-card" id="map-card" aria-labelledby="map-title">
+          <div class="card-heading">
+            <div><h2 id="map-title">Coverage map</h2><p id="map-subtitle">Generated grid</p></div>
+            <label id="toggle-label" class="map-toggle"><input type="checkbox" id="show-radius" checked> Coverage areas</label>
+          </div>
+          <div class="map-wrap" id="map-wrap">
+            <canvas id="map" aria-label="Coverage map. Coverage counts and site selections are also listed below." role="img"></canvas>
+            <div id="map-empty" class="map-empty">Loading scenario…</div>
+            <p id="map-tooltip" class="map-tooltip" hidden></p>
+          </div>
+          <div class="map-legend" aria-label="Map symbols">
+            <span><i class="dot" aria-hidden="true"></i> Target</span>
+            <span><i class="dot covered" aria-hidden="true"></i> Covered target</span>
+            <span><i class="dot gap" aria-hidden="true"></i> Uncovered target</span>
+            <span><i class="site" aria-hidden="true"></i> Candidate</span>
+            <span><i class="site selected" aria-hidden="true"></i> Selected site</span>
+          </div>
+          <details id="map-notes" class="map-notes" hidden>
+            <summary>Scenario and coverage model</summary>
+            <ul id="map-note-list"></ul>
+          </details>
+        </section>
+        <section class="card experiment-card" id="experiment-card" aria-labelledby="instance-title" hidden>
+          <div class="card-heading"><div><h2 id="instance-title">Instance</h2><p id="instance-name">Select an instance to compare the algorithms.</p></div></div>
+          <div id="reference-line" class="reference-line" hidden></div>
+        </section>
+        <section class="card comparison" aria-labelledby="comparison-title" aria-busy="false">
+          <div class="card-heading">
+            <div><h2 id="comparison-title">Solver comparison</h2><p id="comparison-description">Select a completed result to see its cover.</p></div>
+          </div>
+          <p id="result-empty" class="result-empty">Run the selected algorithms to compare their solutions.</p>
+          <div id="result-table" class="table-scroll" hidden>
+            <table>
+              <caption class="sr-only">Algorithm results on the current instance</caption>
+              <thead><tr><th scope="col">Algorithm</th><th scope="col">Status</th><th scope="col" class="number" id="cardinality-label">Sites selected</th><th scope="col" class="number">Solver time</th></tr></thead>
+              <tbody id="result-body"></tbody>
+            </table>
+          </div>
+          <details id="solution" class="solution" hidden>
+            <summary><span id="solution-label">Selected sites</span> <span id="solution-total"></span></summary>
+            <div id="solution-list" class="solution-list"></div>
+          </details>
+        </section>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
