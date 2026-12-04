@@ -26,6 +26,8 @@ STATIC_ROUTES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "/analysis.css": ("analysis.css", "text/css; charset=utf-8"),
+    "/analysis.js": ("analysis.js", "text/javascript; charset=utf-8"),
 }
 SOLVE_LOCK = Lock()
 

@@ -12,6 +12,10 @@ const statusLabels = {
 };
 const completed = new Set(["optimal", "feasible"]);
 const number = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
+const coordinate = new Intl.NumberFormat("en", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+const centralPlaces = new Map([
+  ["lyon", "insee-69123"], ["grenoble", "insee-38185"], ["saint-etienne", "insee-42218"],
+]);
 let options;
 let coverageMode = "geographic";
 let instance;
@@ -19,6 +23,7 @@ let results = [];
 let comparison;
 let selectedResult;
 let selectedSite;
+let selectedTarget;
 let hits = [];
 let requestController;
 let previewTimer;
@@ -159,6 +164,7 @@ function resetComparison(message) {
 
 function clearScenario(message = "Updating scenario…") {
   instance = undefined;
+  selectedTarget = undefined;
   resetComparison("Run the selected algorithms to compare their solutions.");
   $("map-empty").textContent = message;
   setNotice("");
@@ -230,6 +236,7 @@ function renderInstance() {
   const notes = instance?.source_notes ?? [];
   $("map-notes").hidden = notes.length === 0;
   $("map-note-list").replaceChildren(...notes.map((note) => element("li", note)));
+  renderPlaceIndex();
   if (instance) {
     updateMapSubtitle();
     setNotice("");
@@ -340,14 +347,66 @@ function renderResults() {
     return row;
   }));
   renderSolution();
+  document.dispatchEvent(new CustomEvent("coverage:results", { detail: { results, comparison, instance } }));
 }
 
 function focusSite(identifier) {
   selectedSite = selectedSite === identifier ? undefined : identifier;
+  selectedTarget = undefined;
+  refreshMapFocus();
+}
+
+function focusTarget(identifier) {
+  selectedTarget = selectedTarget === identifier ? undefined : identifier;
+  selectedSite = undefined;
+  refreshMapFocus();
+}
+
+function refreshMapFocus() {
   for (const button of $("solution-list").querySelectorAll("button")) {
     button.setAttribute("aria-pressed", String(button.dataset.site === selectedSite));
   }
+  for (const button of $("place-list").querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.target === selectedTarget));
+  }
   drawMap();
+  showHit(focusedTargetHit());
+}
+
+function coordinateText(target) {
+  const { latitude, longitude } = target;
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return "";
+  const northSouth = `${coordinate.format(Math.abs(latitude))}° ${latitude < 0 ? "S" : "N"}`;
+  const eastWest = `${coordinate.format(Math.abs(longitude))}° ${longitude < 0 ? "W" : "E"}`;
+  return `${northSouth}, ${eastWest}`;
+}
+
+function renderPlaceIndex() {
+  const geographic = coverageMode === "geographic";
+  const places = geographic && instance ? [...instance.targets] : [];
+  const central = centralPlaces.get(instance?.city);
+  places.sort((a, b) => Number(b.id === central) - Number(a.id === central) || a.label.localeCompare(b.label, "fr"));
+  $("place-name-control").hidden = !geographic;
+  $("place-index").hidden = !places.length;
+  $("place-list").replaceChildren(...places.map((target) => {
+    const item = element("li");
+    const button = element("button");
+    button.type = "button";
+    button.className = "place-entry";
+    button.dataset.target = target.id;
+    button.setAttribute("aria-pressed", String(target.id === selectedTarget));
+    const name = element("span", target.label);
+    name.className = "place-name";
+    const coordinates = element("span", coordinateText(target));
+    coordinates.className = "place-coordinates";
+    button.append(name, coordinates);
+    button.addEventListener("click", () => {
+      focusTarget(target.id);
+      if (selectedTarget) canvas.scrollIntoView({ block: "nearest" });
+    });
+    item.append(button);
+    return item;
+  }));
 }
 
 function renderSolution() {
@@ -378,6 +437,77 @@ function niceStep(value) {
 
 function pointCoordinates(point) {
   return Array.isArray(point) ? point : [point.x, point.y];
+}
+
+function overlaps(a, b) {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+
+function labelPositions(point, width, height, gap) {
+  const { x, y } = point;
+  const positions = [
+    [x + gap, y - height / 2], [x - gap - width, y - height / 2],
+    [x + gap, y - gap - height], [x - gap - width, y - gap - height],
+    [x + gap, y + gap], [x - gap - width, y + gap],
+    [x - width / 2, y - gap - height], [x - width / 2, y + gap],
+  ];
+  return positions.map(([left, top]) => ({ left, top, right: left + width, bottom: top + height }));
+}
+
+function drawLabelLeader(point, box) {
+  const endX = Math.min(box.right, Math.max(box.left, point.x));
+  const endY = Math.min(box.bottom, Math.max(box.top, point.y));
+  const distance = Math.hypot(endX - point.x, endY - point.y);
+  if (distance <= 14) return;
+  context.save();
+  context.lineWidth = 0.75;
+  context.strokeStyle = "#56766b";
+  context.beginPath();
+  context.moveTo(point.x + 6 * (endX - point.x) / distance, point.y + 6 * (endY - point.y) / distance);
+  context.lineTo(endX, endY);
+  context.stroke();
+  context.restore();
+}
+
+function drawPlaceNames(width, height, gridStep) {
+  const targets = hits.filter(({ targetId }) => targetId);
+  const center = targets.find(({ targetId }) => targetId === centralPlaces.get(instance.city)) ?? targets[0];
+  if (!center) return;
+  const priority = (point) => 2 * Number(point === center) + Number(point.targetId === selectedTarget);
+  const distanceFromCenter = ({ x, y }) => Math.hypot(x - center.x, y - center.y);
+  targets.sort((a, b) => priority(b) - priority(a) || distanceFromCenter(b) - distanceFromCenter(a));
+  const occupied = hits.map(({ x, y }) => ({ left: x - 6, top: y - 6, right: x + 6, bottom: y + 6 }));
+  occupied.push({ left: 0, top: height - 33, right: gridStep + 25, bottom: height });
+  occupied.push({ left: width - 34, top: 0, right: width, bottom: 40 });
+
+  context.save();
+  context.textBaseline = "middle";
+  context.textAlign = "left";
+  context.lineJoin = "round";
+  context.lineWidth = 3;
+  context.strokeStyle = "#f6fbf7";
+  const budget = Math.min(16, 5 + Math.floor(width / 90));
+  let drawn = 0;
+  for (const point of targets) {
+    const emphasized = priority(point) > 0;
+    context.font = `${emphasized ? 700 : 550} ${emphasized ? 12 : 10.5}px system-ui, sans-serif`;
+    const textWidth = context.measureText(point.placeName).width + 6;
+    const gaps = emphasized ? [9, 16, 24, 36, 49, 65] : [9];
+    const fitting = gaps.flatMap((gap) => labelPositions(point, textWidth, 16, gap)).find((box) =>
+      box.left >= 4 && box.top >= 4 && box.right <= width - 4 && box.bottom <= height - 4
+      && !occupied.some((element) => overlaps(box, element)));
+    if (!fitting) continue;
+    const labelX = fitting.left + 3;
+    const labelY = (fitting.top + fitting.bottom) / 2;
+    context.fillStyle = emphasized ? "#1c3e32" : "#32544b";
+    drawLabelLeader(point, fitting);
+    context.strokeText(point.placeName, labelX, labelY);
+    context.fillText(point.placeName, labelX, labelY);
+    point.labelBounds = fitting;
+    occupied.push(fitting);
+    if (++drawn === budget) break;
+  }
+  context.restore();
 }
 
 function drawMap() {
@@ -466,6 +596,7 @@ function drawMap() {
     const missing = unreachable.has(target.id);
     const inCover = covered.has(target.id);
     const highlight = focusTargets.has(target.id);
+    const pinned = target.id === selectedTarget;
     context.strokeStyle = missing ? "#983f20" : highlight ? "#185a53" : inCover ? "#266d64" : "#496572";
     context.fillStyle = missing ? "#f4af80" : highlight ? "#358e81" : inCover ? "#66a99e" : "#fff";
     context.lineWidth = highlight ? 2 : 1.3;
@@ -473,7 +604,19 @@ function drawMap() {
     context.arc(px, py, highlight || missing ? 5 : 3.6, 0, Math.PI * 2);
     context.fill();
     context.stroke();
-    hits.push({ x: px, y: py, label: `${target.label} · ${missing ? "outside every candidate radius" : inCover ? "covered by selected sites" : "target"}` });
+    if (pinned) {
+      context.strokeStyle = "#285746";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.arc(px, py, 8, 0, Math.PI * 2);
+      context.stroke();
+    }
+    const state = missing ? "outside every candidate radius" : inCover ? "covered by selected sites" : "target center";
+    const coordinates = coordinateText(target);
+    hits.push({
+      x: px, y: py, targetId: instance.mode === "geographic" ? target.id : undefined,
+      placeName: target.label, label: [target.label, state, coordinates].filter(Boolean).join(" · "),
+    });
   }
 
   for (const candidate of candidates) {
@@ -493,7 +636,9 @@ function drawMap() {
     hits.push({ x: px, y: py, id: selected ? candidate.id : undefined, label: `${candidate.label} · ${state} · ${candidate.targets.length} targets in range` });
   }
 
+  if (instance.mode === "geographic" && $("show-place-names").checked) drawPlaceNames(width, height, gridStep);
   drawScale(width, height, gridStep, unitStep);
+  if (selectedTarget) showHit(focusedTargetHit());
 }
 
 function drawScale(width, height, pixels, units) {
@@ -538,24 +683,33 @@ function hitAt(event) {
       distance = candidate;
     }
   }
-  return nearest;
+  return nearest ?? hits.find(({ labelBounds: box }) => box
+    && px >= box.left && px <= box.right && py >= box.top && py <= box.bottom);
+}
+
+function focusedTargetHit() {
+  return selectedTarget ? hits.find(({ targetId }) => targetId === selectedTarget) : undefined;
 }
 
 function showHit(point) {
   const tooltip = $("map-tooltip");
   tooltip.hidden = !point;
   tooltip.textContent = point?.label ?? "";
-  canvas.style.cursor = point?.id ? "pointer" : "default";
+  canvas.style.cursor = point?.id || point?.targetId ? "pointer" : "default";
 }
 
 new ResizeObserver(drawMap).observe($("map-wrap"));
 $("show-radius").addEventListener("change", drawMap);
-canvas.addEventListener("pointermove", (event) => showHit(hitAt(event)));
-canvas.addEventListener("pointerleave", () => showHit(undefined));
+$("show-place-names").addEventListener("change", drawMap);
+canvas.addEventListener("pointermove", (event) => showHit(hitAt(event) ?? focusedTargetHit()));
+canvas.addEventListener("pointerleave", () => showHit(focusedTargetHit()));
 canvas.addEventListener("click", (event) => {
   const point = hitAt(event);
-  showHit(point);
-  if (point?.id) focusSite(point.id);
+  if (point?.id) {
+    focusSite(point.id);
+    showHit(point);
+  } else if (point?.targetId) focusTarget(point.targetId);
+  else showHit(point ?? focusedTargetHit());
 });
 
 for (const button of document.querySelectorAll("button[data-mode]")) {

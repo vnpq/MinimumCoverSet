@@ -7,7 +7,9 @@
   <meta name="theme-color" content="#183c2b">
   <title>Coverage Lab · Wireless coverage planner</title>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/analysis.css">
   <script defer src="/app.js"></script>
+  <script type="module" src="/analysis.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#workspace">Skip to workspace</a>
@@ -22,6 +24,7 @@
       <h1>Wireless coverage planner</h1>
       <p>Find the fewest candidate sites that can cover every target.</p>
       <div class="winter-scene" aria-hidden="true">
+        <div class="holiday-garland"><i></i><i></i><i></i><i></i><i></i></div>
         <div class="snowfall"></div>
         <div class="snowfall snowfall-soft"></div>
         <div class="frost-mark"><i></i><i></i><i></i></div>
@@ -32,6 +35,9 @@
         <span class="gift gift-gold"></span>
         <span class="ornament ornament-red"></span>
         <span class="ornament ornament-gold"></span>
+        <span class="holiday-bell"></span>
+        <span class="star-glint star-glint-top"></span>
+        <span class="star-glint star-glint-low"></span>
       </div>
     </div>
     <div class="workspace-grid">
@@ -76,7 +82,10 @@
         <section class="card map-card" aria-labelledby="map-title">
           <div class="card-heading map-heading">
             <div><h2 id="map-title">Coverage map</h2><p id="map-subtitle">Loading scenario…</p></div>
-            <label class="map-toggle"><input type="checkbox" id="show-radius" checked> Coverage areas</label>
+            <div class="map-options">
+              <label class="map-toggle" id="place-name-control" hidden><input type="checkbox" id="show-place-names" checked> Place names</label>
+              <label class="map-toggle"><input type="checkbox" id="show-radius" checked> Coverage areas</label>
+            </div>
           </div>
           <div id="metrics" class="map-stats" aria-label="Scenario statistics">
             <div class="map-stat"><span>Targets</span><strong id="target-count">–</strong></div>
@@ -85,7 +94,7 @@
           </div>
           <p id="notice" class="notice" role="status" hidden></p>
           <div class="map-wrap" id="map-wrap">
-            <canvas id="map" aria-label="Coverage map. Coverage counts and site selections are also listed below." role="img"></canvas>
+            <canvas id="map" aria-label="Coverage map. Place names, coverage counts, and site selections are also listed in the page." role="img"></canvas>
             <div id="map-empty" class="map-empty">Loading scenario…</div>
             <p id="map-tooltip" class="map-tooltip" hidden></p>
           </div>
@@ -97,6 +106,10 @@
               <span><i class="site" aria-hidden="true"></i> Candidate</span>
               <span><i class="site selected" aria-hidden="true"></i> Selected site</span>
             </div>
+            <details id="place-index" class="map-notes place-index" hidden>
+              <summary>Places and coordinates</summary>
+              <ul id="place-list" class="place-list"></ul>
+            </details>
             <details id="map-notes" class="map-notes" hidden>
               <summary>Data and coverage model</summary>
               <ul id="map-note-list"></ul>
@@ -126,6 +139,7 @@
             </table>
           </div>
           <p id="comparison-footnote" class="comparison-footnote" hidden></p>
+          <div id="evaluation-mount" hidden></div>
           <details id="solution" class="solution" hidden>
             <summary><span id="solution-label">Selected sites</span> <span id="solution-total"></span></summary>
             <div id="solution-list" class="solution-list"></div>
