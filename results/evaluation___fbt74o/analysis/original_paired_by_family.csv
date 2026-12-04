@@ -1,0 +1,6 @@
+family,algorithm,common_cases,median_runtime_ratio,median_subsets_saved
+CLR,randomized_greedy,2,35.732413833246305,2.0
+CYC,randomized_greedy,2,47.21958423678075,2.5
+E,binary_branch_and_bound,5,1148.863514958625,0.0
+E,branch_and_bound,5,11156.934446505877,0.0
+E,randomized_greedy,5,43.90335327816677,0.0

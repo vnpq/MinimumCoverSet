@@ -1,4 +1,4 @@
-"""Compare exact and heuristic solvers on OR-Library projections and originals."""
+"""Compare exact and heuristic solvers with per-trial limits or exact projections."""
 
 import argparse
 from collections import defaultdict
@@ -8,6 +8,7 @@ import hashlib
 import json
 import math
 import multiprocessing
+import os
 from pathlib import Path
 import random
 from statistics import median
@@ -15,6 +16,7 @@ import time
 
 from .benchmark import (
     _csv, _environment, _fingerprint, _gap, _load_manifest, _reference, _run_loaded_experiments,
+    _write_generated_inputs,
 )
 from .dynamic_programming import StateLimitExceeded, dynamic_programming_cover
 from .min_cover_set import MinimumCoverSet
@@ -102,12 +104,13 @@ def _projection_cases(manifest, profiles, seeds):
 
 
 def run_projections(manifest, output, *, profiles=PROFILES, projection_seeds=PROJECTION_SEEDS,
-                    seeds=tuple(range(20)), repeats=3, restarts=30):
-    """Compare all six algorithms on in-memory subproblems from original files."""
+                    seeds=tuple(range(20)), repeats=3, restarts=30, data_output=None):
+    """Compare all six algorithms on small subproblems from original files."""
     payload, entries = _projection_cases(manifest, profiles, projection_seeds)
     digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
     return _run_loaded_experiments(payload, entries, digest, output, exact=True,
-                                   seeds=seeds, repeats=repeats, restarts=restarts)
+                                   seeds=seeds, repeats=repeats, restarts=restarts,
+                                   data_output=data_output)
 
 
 def _write_json(path, value):
@@ -223,6 +226,27 @@ def run_full(manifest, output, *, algorithms=DEFAULT_FULL, timeout=30, repeats=1
              seeds=(0, 1, 2), restarts=30, max_dp_states=100_000):
     """Run each original-file trial in an isolated child; never run a hidden oracle."""
     manifest = Path(manifest)
+    return _run_bounded(
+        manifest, output, _source_entries(manifest), algorithms=algorithms,
+        timeout=timeout, repeats=repeats, seeds=seeds, restarts=restarts,
+        max_dp_states=max_dp_states,
+    )
+
+
+def run_bounded(manifest, output, *, algorithms=DEFAULT_FULL, timeout=30, repeats=1,
+                seeds=(0, 1, 2), restarts=30, max_dp_states=100_000, data_output=None):
+    """Apply the same per-trial limits to any supported experiment manifest."""
+    manifest = Path(manifest)
+    _, entries = _load_manifest(manifest)
+    return _run_bounded(
+        manifest, output, entries, algorithms=algorithms, timeout=timeout,
+        repeats=repeats, seeds=seeds, restarts=restarts, max_dp_states=max_dp_states,
+        data_output=data_output,
+    )
+
+
+def _run_bounded(manifest, output, entries, *, algorithms, timeout, repeats, seeds,
+                 restarts, max_dp_states, data_output=None):
     algorithms, seeds = tuple(algorithms), tuple(seeds)
     if not algorithms or len(set(algorithms)) != len(algorithms) or set(algorithms) - set(ALL):
         raise ValueError("choose distinct supported algorithms")
@@ -233,8 +257,8 @@ def run_full(manifest, output, *, algorithms=DEFAULT_FULL, timeout=30, repeats=1
                                    ("max_dp_states", max_dp_states, 1)):
         if type(value) is not int or value < minimum:
             raise ValueError(f"{label} must be an integer >= {minimum}")
-    entries = _source_entries(manifest)
     output = _new_output(output)
+    inputs = _write_generated_inputs(data_output, entries)
     environment = {
         **_environment(), "started_utc": datetime.now(timezone.utc).isoformat(),
         "manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
@@ -245,6 +269,8 @@ def run_full(manifest, output, *, algorithms=DEFAULT_FULL, timeout=30, repeats=1
         "timing": "Serial spawned workers. Deadline and wall_ms include worker startup and "
                   "validation; time_ms measures only a completed solver call. No warmups.",
     }
+    if inputs is not None:
+        environment["generated_inputs"] = os.path.relpath(inputs, output)
     _write_json(output / "environment.json", environment)
     rows = []
     with (output / "runs.csv").open("w", encoding="utf-8", newline="") as raw, (
@@ -318,6 +344,7 @@ def main():
         command.add_argument("--repeats", type=int, default=3 if mode == "project" else 1)
     project = modes.choices["project"]
     project.add_argument("--projection-seeds", nargs="+", type=int, default=PROJECTION_SEEDS)
+    project.add_argument("--data-output", type=Path, help="directory for projected instances.json")
     full = modes.choices["full"]
     full.add_argument("--algorithms", nargs="+", choices=ALL, default=DEFAULT_FULL)
     full.add_argument("--timeout", type=float, default=30, help="wall seconds per trial")
@@ -327,7 +354,7 @@ def main():
     try:
         if args.mode == "project":
             run_projections(args.manifest, args.output, projection_seeds=args.projection_seeds,
-                            **kwargs)
+                            data_output=args.data_output, **kwargs)
         else:
             run_full(args.manifest, args.output, algorithms=args.algorithms, timeout=args.timeout,
                      max_dp_states=args.max_dp_states, **kwargs)

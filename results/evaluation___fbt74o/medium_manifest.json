@@ -1,0 +1,365 @@
+{
+  "description": "Factorial size-density grid for bounded synthetic trials",
+  "instances": [
+    {
+      "name": "n20_m32_p0.08_g11",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 32,
+        "density": 0.08,
+        "seed": 11
+      }
+    },
+    {
+      "name": "n20_m32_p0.08_g22",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 32,
+        "density": 0.08,
+        "seed": 22
+      }
+    },
+    {
+      "name": "n20_m32_p0.08_g33",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 32,
+        "density": 0.08,
+        "seed": 33
+      }
+    },
+    {
+      "name": "n20_m32_p0.2_g11",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 32,
+        "density": 0.2,
+        "seed": 11
+      }
+    },
+    {
+      "name": "n20_m32_p0.2_g22",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 32,
+        "density": 0.2,
+        "seed": 22
+      }
+    },
+    {
+      "name": "n20_m32_p0.2_g33",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 32,
+        "density": 0.2,
+        "seed": 33
+      }
+    },
+    {
+      "name": "n20_m32_p0.45_g11",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 32,
+        "density": 0.45,
+        "seed": 11
+      }
+    },
+    {
+      "name": "n20_m32_p0.45_g22",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 32,
+        "density": 0.45,
+        "seed": 22
+      }
+    },
+    {
+      "name": "n20_m32_p0.45_g33",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 32,
+        "density": 0.45,
+        "seed": 33
+      }
+    },
+    {
+      "name": "n20_m48_p0.08_g11",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 48,
+        "density": 0.08,
+        "seed": 11
+      }
+    },
+    {
+      "name": "n20_m48_p0.08_g22",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 48,
+        "density": 0.08,
+        "seed": 22
+      }
+    },
+    {
+      "name": "n20_m48_p0.08_g33",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 48,
+        "density": 0.08,
+        "seed": 33
+      }
+    },
+    {
+      "name": "n20_m48_p0.2_g11",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 48,
+        "density": 0.2,
+        "seed": 11
+      }
+    },
+    {
+      "name": "n20_m48_p0.2_g22",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 48,
+        "density": 0.2,
+        "seed": 22
+      }
+    },
+    {
+      "name": "n20_m48_p0.2_g33",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 48,
+        "density": 0.2,
+        "seed": 33
+      }
+    },
+    {
+      "name": "n20_m48_p0.45_g11",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 48,
+        "density": 0.45,
+        "seed": 11
+      }
+    },
+    {
+      "name": "n20_m48_p0.45_g22",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 48,
+        "density": 0.45,
+        "seed": 22
+      }
+    },
+    {
+      "name": "n20_m48_p0.45_g33",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 20,
+        "num_subsets": 48,
+        "density": 0.45,
+        "seed": 33
+      }
+    },
+    {
+      "name": "n32_m32_p0.08_g11",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 32,
+        "density": 0.08,
+        "seed": 11
+      }
+    },
+    {
+      "name": "n32_m32_p0.08_g22",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 32,
+        "density": 0.08,
+        "seed": 22
+      }
+    },
+    {
+      "name": "n32_m32_p0.08_g33",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 32,
+        "density": 0.08,
+        "seed": 33
+      }
+    },
+    {
+      "name": "n32_m32_p0.2_g11",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 32,
+        "density": 0.2,
+        "seed": 11
+      }
+    },
+    {
+      "name": "n32_m32_p0.2_g22",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 32,
+        "density": 0.2,
+        "seed": 22
+      }
+    },
+    {
+      "name": "n32_m32_p0.2_g33",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 32,
+        "density": 0.2,
+        "seed": 33
+      }
+    },
+    {
+      "name": "n32_m32_p0.45_g11",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 32,
+        "density": 0.45,
+        "seed": 11
+      }
+    },
+    {
+      "name": "n32_m32_p0.45_g22",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 32,
+        "density": 0.45,
+        "seed": 22
+      }
+    },
+    {
+      "name": "n32_m32_p0.45_g33",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 32,
+        "density": 0.45,
+        "seed": 33
+      }
+    },
+    {
+      "name": "n32_m48_p0.08_g11",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 48,
+        "density": 0.08,
+        "seed": 11
+      }
+    },
+    {
+      "name": "n32_m48_p0.08_g22",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 48,
+        "density": 0.08,
+        "seed": 22
+      }
+    },
+    {
+      "name": "n32_m48_p0.08_g33",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 48,
+        "density": 0.08,
+        "seed": 33
+      }
+    },
+    {
+      "name": "n32_m48_p0.2_g11",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 48,
+        "density": 0.2,
+        "seed": 11
+      }
+    },
+    {
+      "name": "n32_m48_p0.2_g22",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 48,
+        "density": 0.2,
+        "seed": 22
+      }
+    },
+    {
+      "name": "n32_m48_p0.2_g33",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 48,
+        "density": 0.2,
+        "seed": 33
+      }
+    },
+    {
+      "name": "n32_m48_p0.45_g11",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 48,
+        "density": 0.45,
+        "seed": 11
+      }
+    },
+    {
+      "name": "n32_m48_p0.45_g22",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 48,
+        "density": 0.45,
+        "seed": 22
+      }
+    },
+    {
+      "name": "n32_m48_p0.45_g33",
+      "family": "synthetic_medium",
+      "generate": {
+        "num_elements": 32,
+        "num_subsets": 48,
+        "density": 0.45,
+        "seed": 33
+      }
+    }
+  ]
+}

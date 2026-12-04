@@ -1,0 +1,7 @@
+algorithm,cases,median_runtime_ms,mean_median_gap_pct,mean_optimum_hit_rate
+greedy,81,0.014458,4.157848324514991,0.8148148148148148
+randomized_greedy,81,0.6883954999999999,0.0,0.9956790123456791
+brute_force,81,1.006208,0.0,1.0
+dynamic_programming,81,0.177834,0.0,1.0
+branch_and_bound,81,0.046083,0.0,1.0
+binary_branch_and_bound,81,0.040584,0.0,1.0

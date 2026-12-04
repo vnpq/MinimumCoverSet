@@ -83,14 +83,3 @@ def generate_grid_layout(
 
     towers = random.Random(seed).sample(universe, num_tower_candidates)
     return universe, tuple(sorted(towers))
-
-
-def instance_to_dict(instance: SetCoverInstance) -> dict[str, object]:
-    """Convert an instance to the JSON shape accepted by the CLI."""
-    return {
-        "universe": sorted(instance.universe),
-        "subsets": {
-            str(name): sorted(elements)
-            for name, elements in instance.subsets.items()
-        },
-    }

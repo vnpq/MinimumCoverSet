@@ -1,0 +1,7 @@
+family,algorithm,cases_attempted,cases_completed,runs_attempted,runs_completed,optimal,feasible,timeout,resource_limit,error,not_run,time_ms_median_completed
+synthetic_medium,binary_branch_and_bound,36,36,36,36,36,0,0,0,0,0,0.604646
+synthetic_medium,branch_and_bound,36,36,36,36,36,0,0,0,0,0,0.5065625
+synthetic_medium,brute_force,0,0,0,0,0,0,0,0,0,36,
+synthetic_medium,dynamic_programming,0,0,0,0,0,0,0,0,0,36,
+synthetic_medium,greedy,36,36,36,36,0,36,0,0,0,0,0.056771
+synthetic_medium,randomized_greedy,36,36,108,108,0,108,0,0,0,0,1.9836665

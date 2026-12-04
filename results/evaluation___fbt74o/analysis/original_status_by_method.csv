@@ -1,0 +1,7 @@
+algorithm,feasible,optimal,resource_limit,timeout
+greedy,9,0,0,0
+randomized_greedy,27,0,0,0
+brute_force,0,0,0,9
+dynamic_programming,0,0,9,0
+branch_and_bound,0,5,0,4
+binary_branch_and_bound,0,5,0,4

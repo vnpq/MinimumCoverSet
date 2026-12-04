@@ -1,0 +1,177 @@
+{
+  "python": "3.10.20 | packaged by conda-forge | (main, Jun 11 2026, 03:28:47) [Clang 19.1.7 ]",
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "python_hash_seed": "random",
+  "cpu": "arm",
+  "logical_cpus": 11,
+  "git_head": "1ecf87cffcc15655a0dd9d72731766ee06831e8f",
+  "git_dirty": true,
+  "source_sha256": {
+    "src/data_generator.py": "55b75a493b3491e73ba32ba8787d51598f3fc307272350b518c4f2aaf7bd4401",
+    "src/min_cover_set/__init__.py": "66bc2eec9afa2f4654febf91a586c27a9f62872122fdd71a64308ab7735da5b8",
+    "src/min_cover_set/benchmark.py": "6ed9b94ef63e7e22db382bac21d3d3c2576b286875ad19e953c16e947af56822",
+    "src/min_cover_set/benchmark_comparison.py": "60baf6b09b8583b6e05e306f285bcaf888fdab5c1b14f9bf0f6fa041c6db7146",
+    "src/min_cover_set/benchmark_plots.py": "3fb616ddb1afd434f269c1d07b7e4e22f082f77dd4d2b8dd27504ce878a396f0",
+    "src/min_cover_set/binary_branch_and_bound.py": "fbe0ed90bb4eab31427a40ae5b0e88e680b3b4c560331cd3ffb879eb176ae31a",
+    "src/min_cover_set/branch_and_bound.py": "4f72a5d3d5fe8d46e873b3b99acb5c1e6e493abe5f8692531ce0eb5cff808cc1",
+    "src/min_cover_set/brute_force.py": "0841acc7bec226f6b294af2f58e8cee790e333d64ced0457b435528d382934df",
+    "src/min_cover_set/dynamic_programming.py": "cb1c809fffec6a2d6dcdf22ccf8dd8eccc0f0c50ab7dff7a73a22aafef66ac6c",
+    "src/min_cover_set/greedy.py": "2602c731456c2505825f63a710f2339b7674319babf3d9af396f4ea5cbda8815",
+    "src/min_cover_set/heuristic.py": "249219006b1a506e4709871a71041a81e75a95f831608e66b928f2108855da94",
+    "src/min_cover_set/io.py": "c89e236c011075b51f9e406d442e07ec7708999fc4788543c19109641522ad5d",
+    "src/min_cover_set/min_cover_set.py": "5043bf89838293fc73fe5ff55d43a6b76c1dfd12ed0bf4fb9142b5adec3de2cc",
+    "src/min_cover_set/model.py": "c5b815c1fe3901422fd110a7cc1b79d48988b1e66b7c4e010db76dbb07aa875d",
+    "src/min_cover_set/validation.py": "8cd87653cc116764a24e531db664cd888712be74f653e7e17b24e93bf3481569"
+  },
+  "started_utc": "2026-12-04T16:58:12.732321+00:00",
+  "manifest": {
+    "description": "Wireless-tower real-world application: 3 grid sizes x 3 coverage radii x 3 seeds. Group: exact.",
+    "instances": [
+      {
+        "name": "app_n10_m6_r1_g11",
+        "family": "real_world_application",
+        "generate": {
+          "_generator": "geographic",
+          "grid_width": 5,
+          "grid_height": 2,
+          "num_tower_candidates": 6,
+          "coverage_radius": 1.0,
+          "seed": 11
+        }
+      },
+      {
+        "name": "app_n10_m6_r1_g22",
+        "family": "real_world_application",
+        "generate": {
+          "_generator": "geographic",
+          "grid_width": 5,
+          "grid_height": 2,
+          "num_tower_candidates": 6,
+          "coverage_radius": 1.0,
+          "seed": 22
+        }
+      },
+      {
+        "name": "app_n10_m6_r1_g33",
+        "family": "real_world_application",
+        "generate": {
+          "_generator": "geographic",
+          "grid_width": 5,
+          "grid_height": 2,
+          "num_tower_candidates": 6,
+          "coverage_radius": 1.0,
+          "seed": 33
+        }
+      },
+      {
+        "name": "app_n10_m6_r2_g11",
+        "family": "real_world_application",
+        "generate": {
+          "_generator": "geographic",
+          "grid_width": 5,
+          "grid_height": 2,
+          "num_tower_candidates": 6,
+          "coverage_radius": 2.0,
+          "seed": 11
+        }
+      },
+      {
+        "name": "app_n10_m6_r2_g22",
+        "family": "real_world_application",
+        "generate": {
+          "_generator": "geographic",
+          "grid_width": 5,
+          "grid_height": 2,
+          "num_tower_candidates": 6,
+          "coverage_radius": 2.0,
+          "seed": 22
+        }
+      },
+      {
+        "name": "app_n10_m6_r2_g33",
+        "family": "real_world_application",
+        "generate": {
+          "_generator": "geographic",
+          "grid_width": 5,
+          "grid_height": 2,
+          "num_tower_candidates": 6,
+          "coverage_radius": 2.0,
+          "seed": 33
+        }
+      },
+      {
+        "name": "app_n10_m6_r3_g11",
+        "family": "real_world_application",
+        "generate": {
+          "_generator": "geographic",
+          "grid_width": 5,
+          "grid_height": 2,
+          "num_tower_candidates": 6,
+          "coverage_radius": 3.0,
+          "seed": 11
+        }
+      },
+      {
+        "name": "app_n10_m6_r3_g22",
+        "family": "real_world_application",
+        "generate": {
+          "_generator": "geographic",
+          "grid_width": 5,
+          "grid_height": 2,
+          "num_tower_candidates": 6,
+          "coverage_radius": 3.0,
+          "seed": 22
+        }
+      },
+      {
+        "name": "app_n10_m6_r3_g33",
+        "family": "real_world_application",
+        "generate": {
+          "_generator": "geographic",
+          "grid_width": 5,
+          "grid_height": 2,
+          "num_tower_candidates": 6,
+          "coverage_radius": 3.0,
+          "seed": 33
+        }
+      }
+    ]
+  },
+  "manifest_sha256": "47478b53d4b72152135f87ed650945fc407a112160b2649a0557d573a649fc38",
+  "configuration": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "restarts": 30,
+    "rcl_size": 3,
+    "deterministic_repeats": 3,
+    "exact": true,
+    "warmups_per_algorithm": 1,
+    "schedule_seed": 0
+  },
+  "timing": "perf_counter_ns; complete solver call including baseline and cleanup; excludes parsing, generation, reference computation and external validation",
+  "finished_utc": "2026-12-04T16:58:12.784716+00:00",
+  "instances": 9,
+  "measured_runs": 315,
+  "all_covers_valid": true,
+  "generated_inputs": "../../../data/wireless_towers/wireless_towers_8m891xna/exact/instances.json"
+}

@@ -39,6 +39,3 @@ class MinimumCoverSet:
 
     def binary_branch_and_bound(self) -> tuple[SubsetName, ...]:
         return binary_branch_and_bound_cover(self.instance)
-
-
-MinimunCoverSet = MinimumCoverSet

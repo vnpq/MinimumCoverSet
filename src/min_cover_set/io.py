@@ -6,6 +6,22 @@ from pathlib import Path
 from .model import SetCoverInstance
 
 
+def _json_element(value):
+    # A JSON array can represent an immutable coordinate or tuple element.
+    if isinstance(value, list):
+        return tuple(_json_element(item) for item in value)
+    return value
+
+
+def instance_to_dict(instance: SetCoverInstance) -> dict[str, object]:
+    """Encode an instance while preserving the original subset order."""
+    return {
+        "universe": sorted(instance.universe, key=repr),
+        "subsets": {name: sorted(values, key=repr)
+                    for name, values in instance.subsets.items()},
+    }
+
+
 def instance_from_dict(payload: dict) -> SetCoverInstance:
     if not isinstance(payload, dict) or not {"universe", "subsets"} <= payload.keys():
         raise ValueError("JSON must contain universe and subsets")
@@ -20,7 +36,10 @@ def instance_from_dict(payload: dict) -> SetCoverInstance:
         if any(type(cost) not in (int, float) or cost != 1 for cost in costs.values()):
             raise ValueError("only unweighted inputs with all costs = 1 are supported")
     try:
-        return SetCoverInstance.from_collections(payload["universe"], payload["subsets"])
+        universe = [_json_element(value) for value in payload["universe"]]
+        subsets = {name: [_json_element(value) for value in values]
+                   for name, values in payload["subsets"].items()}
+        return SetCoverInstance.from_collections(universe, subsets)
     except TypeError as exc:
         raise ValueError("universe and subset elements must be hashable JSON values") from exc
 
