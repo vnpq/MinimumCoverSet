@@ -78,14 +78,3 @@ def generate_geographic_instance(
         subsets[f"tower_{index}"].add(target)
 
     return SetCoverInstance.from_collections(universe, subsets)
-
-
-def instance_to_dict(instance: SetCoverInstance) -> dict[str, object]:
-    """Convert an instance to the JSON shape accepted by the CLI."""
-    return {
-        "universe": sorted(instance.universe),
-        "subsets": {
-            str(name): sorted(elements)
-            for name, elements in instance.subsets.items()
-        },
-    }

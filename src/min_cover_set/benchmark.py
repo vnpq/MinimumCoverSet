@@ -17,14 +17,14 @@ import tempfile
 import time
 
 from data_generator import generate_geographic_instance, generate_instance
-from .io import load_instance
+from .io import instance_to_dict, load_instance
 from .min_cover_set import MinimumCoverSet
 from .model import SetCoverInstance
 from .validation import validate_cover
 
 
 def _fingerprint(instance: SetCoverInstance) -> str:
-    # JSON/OR-Library names are strings and elements are scalar hashable values.
+    # Input names are strings and elements may also be tuple coordinates.
     # Include subset insertion order: it is part of tie-breaking for equal reprs.
     data = {
         "universe": sorted(instance.universe, key=repr),
@@ -97,9 +97,6 @@ def _gap(cardinality, reference):
     return 100 * (cardinality - value) / value
 
 
-
-
-
 def summarize(records):
     """Aggregate independent solver seeds and repeated deterministic timings."""
     grouped = defaultdict(list)
@@ -129,17 +126,6 @@ def summarize(records):
         for metric in ("optimality_gap_pct", "gap_to_best_known_pct"):
             values = [item[metric] for item in group if item[metric] is not None]
             result[metric + "_mean"] = statistics.mean(values) if values else None
-        accuracy_values = [item["accuracy"] for item in group
-                           if item["accuracy"] is not None]
-        result["accuracy_mean"] = (
-            statistics.mean(accuracy_values) if accuracy_values else None
-        )
-        quality_values = [item["quality_vs_reference"]
-                          for item in group
-                          if item["quality_vs_reference"] is not None]
-        result["quality_vs_reference_mean"] = (
-            statistics.mean(quality_values) if quality_values else None
-        )
         summaries.append(result)
     return summaries
 
@@ -173,29 +159,47 @@ def _csv(path, rows):
         writer.writerows(rows)
 
 
-def run_experiments(manifest, output, *, seeds=tuple(range(20)), restarts=30,
-                    rcl_size=3, repeats=3, exact=False, overwrite=False):
-    """Run a manifest serially, validate every cover, then publish four result files.
+def _write_generated_inputs(data_output, entries, *, overwrite=False) -> Path | None:
+    """Save generated inputs and projections without copying static inputs."""
+    if data_output is None:
+        return None
+    instances = [
+        {**specification, **instance_to_dict(instance),
+         "instance_sha256": _fingerprint(instance)}
+        for specification, instance, _ in entries
+        if "generate" in specification or "projection" in specification
+    ]
+    if not instances:
+        return None
+    directory = Path(data_output)
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / "instances.json"
+    with path.open("w" if overwrite else "x", encoding="utf-8") as stream:
+        stream.write(json.dumps({"instances": instances}, ensure_ascii=False) + "\n")
+    return path
 
-    Unknown references remain blank in CSV. Accuracy is ``optimal / selected``
-    only when the reference is proven optimal; best-known values are upper
-    bounds, not optima, so their accuracy remains blank. --exact derives a
-    proven reference via the team's exhaustive solver and also times all four
-    exact methods.
+
+def run_experiments(manifest, output, *, seeds=tuple(range(20)), restarts=30,
+                    rcl_size=3, repeats=3, exact=False, overwrite=False, data_output=None):
+    """Run a manifest serially, validate covers, and save results and generated inputs.
+
+    Record relative gaps in separate columns for proven optima and best-known
+    bounds. Unknown references leave both columns blank. --exact derives a
+    proven reference via exhaustive search and times all four exact methods.
     """
     manifest = Path(manifest)
     payload, entries = _load_manifest(manifest)
     return _run_loaded_experiments(
         payload, entries, hashlib.sha256(manifest.read_bytes()).hexdigest(), output,
         seeds=seeds, restarts=restarts, rcl_size=rcl_size, repeats=repeats,
-        exact=exact, overwrite=overwrite,
+        exact=exact, overwrite=overwrite, data_output=data_output,
     )
 
 
 def _run_loaded_experiments(payload, entries, manifest_sha256, output, *,
                             seeds=tuple(range(20)), restarts=30, rcl_size=3,
-                            repeats=3, exact=False, overwrite=False):
-    """Run already constructed instances without serializing their inputs."""
+                            repeats=3, exact=False, overwrite=False, data_output=None):
+    """Run already constructed instances and retain generated inputs for reuse."""
     output = Path(output)
     if exact and any(len(instance.universe) > 16 or len(instance.subsets) > 20
                      for _, instance, _ in entries):
@@ -276,14 +280,6 @@ def _run_loaded_experiments(payload, entries, manifest_sha256, output, *,
                       "cardinality": len(selected), "time_ms": elapsed, "valid": True,
                       "reference_kind": reference["kind"], "reference_value": reference["value"],
                       "reference_source": reference["source"],
-                      "accuracy": (
-                          reference["value"] / len(selected)
-                          if reference["kind"] == "optimal" and selected else None
-                      ),
-                      "quality_vs_reference": (
-                          reference["value"] / len(selected)
-                          if reference["value"] is not None and selected else None
-                      ),
                       "optimality_gap_pct": gap if reference["kind"] == "optimal" else None,
                       "gap_to_best_known_pct": gap if reference["kind"] == "best_known" else None}
             records.append(record)
@@ -292,8 +288,11 @@ def _run_loaded_experiments(payload, entries, manifest_sha256, output, *,
                      "instances": len(entries), "measured_runs": len(records),
                      "all_covers_valid": True})
     summary = summarize(records)
+    inputs = _write_generated_inputs(data_output, entries, overwrite=overwrite)
+    if inputs is not None:
+        metadata["generated_inputs"] = os.path.relpath(inputs, output)
     output.mkdir(parents=True, exist_ok=True)
-    # Stage first; overwrite only these four files, leaving unrelated files intact.
+    # Stage the managed result files, leaving unrelated files intact.
     with tempfile.TemporaryDirectory(dir=output.parent) as directory:
         stage = Path(directory)
         _csv(stage / "runs.csv", records)
@@ -312,6 +311,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--data-output", type=Path, help="directory for generated instances.json")
     parser.add_argument("--seeds", type=int, nargs="+", default=list(range(20)))
     parser.add_argument("--restarts", type=int, default=30)
     parser.add_argument("--rcl-size", type=int, default=3)
@@ -324,7 +324,7 @@ def main():
         metadata = run_experiments(args.manifest, args.output, seeds=args.seeds,
                                    restarts=args.restarts, rcl_size=args.rcl_size,
                                    repeats=args.repeats, exact=args.exact,
-                                   overwrite=args.overwrite)
+                                   overwrite=args.overwrite, data_output=args.data_output)
     except (ValueError, TypeError, OSError) as exc:
         parser.error(str(exc))
     print(json.dumps({"instances": metadata["instances"], "runs": metadata["measured_runs"],

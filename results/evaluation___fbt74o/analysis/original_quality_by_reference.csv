@@ -1,0 +1,9 @@
+reference_kind,family,algorithm,cases,median_optimality_gap_pct,median_gap_to_best_known_pct
+best_known,CLR,greedy,2,,29.217391304347828
+best_known,CLR,randomized_greedy,2,,20.869565217391305
+best_known,CYC,greedy,2,,7.152777777777779
+best_known,CYC,randomized_greedy,2,,4.444444444444445
+optimal,E,binary_branch_and_bound,5,0.0,
+optimal,E,branch_and_bound,5,0.0,
+optimal,E,greedy,5,0.0,
+optimal,E,randomized_greedy,5,0.0,

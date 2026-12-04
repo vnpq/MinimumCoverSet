@@ -6,9 +6,11 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from min_cover_set.benchmark_comparison import ALL, _projection_cases, run_full, run_projections
+from min_cover_set.benchmark_comparison import (
+    ALL, _projection_cases, run_bounded, run_full, run_projections,
+)
 from min_cover_set.dynamic_programming import StateLimitExceeded, dynamic_programming_cover
-from min_cover_set.io import load_instance
+from min_cover_set.io import instance_from_dict, load_instance
 from min_cover_set.min_cover_set import MinimumCoverSet
 from min_cover_set.model import SetCoverInstance
 from min_cover_set.validation import validate_cover
@@ -86,16 +88,47 @@ class ComparisonTest(unittest.TestCase):
                 for name, subset in child.subsets.items():
                     self.assertEqual(subset, source.subsets[name] & child.universe)
             output = path / "run"
+            data_output = path / "data"
             result = run_projections(BENCHMARKS, output, profiles=profiles, projection_seeds=seeds,
-                                     seeds=(0,), repeats=1)
+                                     seeds=(0,), repeats=1, data_output=data_output)
             self.assertEqual(result["measured_runs"], 54)
             self.assertEqual({p.name for p in output.iterdir()},
                              {"environment.json", "runs.csv", "solutions.jsonl", "summary.csv"})
             self.assertEqual(result["manifest"], manifest)
+            saved_path = output / result["generated_inputs"]
+            self.assertEqual(saved_path.resolve(), (data_output / "instances.json").resolve())
+            saved = json.loads(saved_path.read_text())["instances"]
+            self.assertEqual([instance_from_dict(item) for item in saved],
+                             [instance for _, instance, _ in cases])
             with (output / "runs.csv").open() as stream:
                 rows = list(csv.DictReader(stream))
             self.assertEqual({r["algorithm"] for r in rows}, set(ALL))
             self.assertTrue(all(r["reference_source"].startswith("exhaustive search") for r in rows))
+
+    def test_bounded_runner_accepts_generated_instances(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            manifest = path / "manifest.json"
+            manifest.write_text(json.dumps({"instances": [{
+                "name": "synthetic", "generate": {
+                    "_generator": "geographic", "grid_width": 2, "grid_height": 2,
+                    "num_tower_candidates": 3, "coverage_radius": 2, "seed": 11,
+                },
+            }]}))
+            rows = run_bounded(manifest, path / "bounded", timeout=5,
+                               algorithms=("greedy", "branch_and_bound"),
+                               data_output=path / "data")
+            by_algorithm = {row["algorithm"]: row for row in rows}
+            self.assertEqual(by_algorithm["greedy"]["cardinality"], 1)
+            exact = by_algorithm["branch_and_bound"]
+            self.assertEqual(exact["status"], "optimal")
+            self.assertEqual(exact["cardinality"], 1)
+            self.assertEqual(exact["reference_kind"], "unknown")
+            saved, = json.loads((path / "data" / "instances.json").read_text())["instances"]
+            self.assertEqual(instance_from_dict(saved).universe,
+                             {(0, 0), (0, 1), (1, 0), (1, 1)})
+            with self.assertRaisesRegex(ValueError, "requires original"):
+                run_full(manifest, path / "originals")
 
     def test_full_records_success_limits_and_not_run_separately(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,0 +1,7 @@
+algorithm,trials,optimum_hit_rate,mean_gap_pct
+binary_branch_and_bound,81,1.0,0.0
+branch_and_bound,81,1.0,0.0
+brute_force,81,1.0,0.0
+dynamic_programming,81,1.0,0.0
+greedy,81,0.9259259259259259,1.4814814814814814
+randomized_greedy,540,1.0,0.0

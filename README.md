@@ -95,10 +95,32 @@ Input files use JSON with a universe and named subsets:
 }
 ```
 
-## Generating Input Data
+## Generating input data
 
-Run `notebooks/01_generate_data.ipynb` to create reproducible JSON instances
-under `data/`. Every generated element is assigned to at least one subset.
+Synthetic and wireless-tower instances are generated in memory from the
+manifests and seeds in `experiments/`. A manifest defines the experiment's
+case list, input paths or generator parameters, and any reference solutions.
+The notebooks store generated datasets in `instances.json` files in run-specific
+subdirectories. Results go under `results/<run-id>/`, where each group's
+`environment.json` links to its input file.
+
+```text
+data/
+  benchmarks/              Original OR-Library inputs
+    projected/             Sampled OR-Library subproblems
+  experiment_instances/
+    artificial/
+    medium/
+    small_exact/
+  wireless_towers/
+```
+
+Small hand-written examples are available in `examples/`.
+
+Each entry in the saved `instances` array contains a case name, its universe
+and named subsets, generation or projection metadata, and the same hash
+recorded in `runs.csv`. Use `min_cover_set.io.instance_from_dict(entry)` to
+load an entry. Coordinate arrays are read as tuples.
 
 For reproducible experiments with larger inputs, use the benchmark runner. Exact
 methods are opt-in and restricted to small inputs; the default is Greedy and
@@ -106,9 +128,8 @@ randomized Greedy:
 
 ```bash
 python -m unittest discover -s tests -v
-python -m min_cover_set.benchmark experiments/small_exact.json --exact --output results/small_exact
-python -m min_cover_set.benchmark experiments/artificial.json --output results/artificial
-python -m min_cover_set.benchmark experiments/benchmarks.json --output results/benchmarks
+python -m min_cover_set.benchmark experiments/small_exact.json --exact --output results/small_exact --data-output data/experiment_instances/small_exact/cli
+python -m min_cover_set.benchmark experiments/artificial.json --output results/artificial --data-output data/experiment_instances/artificial/cli
 ```
 
 The runner uses 20 independent solver seeds and 3 deterministic timing repeats by
@@ -116,21 +137,30 @@ default. It writes raw runs, summary statistics, actual selected subset names an
 environment metadata. Use a new output directory or explicitly pass `--overwrite`.
 Only unit-cost OR-Library row-format data are accepted; weighted inputs are rejected.
 
-## Comparing on OR-Library
+## Experimental evaluation
 
-Open [notebook 04](notebooks/04_orlibrary_comparison.ipynb) after installing the
-notebook extra (`python -m pip install -e ".[notebook]"`). **Run All** generates
-the projections in memory, runs the six solvers against both experiment groups,
-and displays tables and figures inline. No per-projection input files are
-written. Set `SAVE_RESULTS = True` in the notebook to retain the CSVs, figures,
-and run metadata under `results/`; otherwise they stay in a temporary folder.
+Open [notebook 02](notebooks/02_evaluate_results.ipynb) after installing the
+notebook extra (`python -m pip install -e ".[notebook]"`). **Run All** evaluates
+the synthetic grids, the OR-Library projections and the original OR-Library
+files in sequence. The notebook saves raw trials, selected solutions, run
+metadata, figures and analysis tables in a fresh `results/evaluation_*/`
+directory. Set `QUICK_RUN = True` for a short workflow check. Use the default
+configuration for report results.
 
-The original benchmark files are included; no download is required. To run
-the same workflow from the repository root without Jupyter:
+The synthetic analysis compares small exact and larger heuristic instances
+by size and density. A separate factorial grid varies universe size and
+candidate count independently and tests both Branch and Bound variants with
+a common time budget. Heuristic optimality gaps on this grid are available
+when at least one exact variant proves the optimum.
+
+### OR-Library experiments
+
+The original benchmark files are bundled. To run the OR-Library stages
+from the repository root without Jupyter:
 
 ```bash
-python -m min_cover_set.benchmark_comparison project experiments/benchmarks.json --output results/orlib_projected
-python -m min_cover_set.benchmark_comparison full experiments/benchmarks.json --output results/orlib_full --timeout 30
+python -m min_cover_set.benchmark_comparison project experiments/benchmarks.json --output results/orlib_projected --data-output data/benchmarks/projected/cli
+python -m min_cover_set.benchmark_comparison full experiments/benchmarks.json --output results/orlib_full --timeout 30 --algorithms greedy randomized_greedy brute_force dynamic_programming branch_and_bound binary_branch_and_bound
 ```
 
 - **Projections:** All six methods run on the same 81 subproblems (9 source files,
@@ -143,8 +173,9 @@ python -m min_cover_set.benchmark_comparison full experiments/benchmarks.json --
   computes a fresh optimum for each projection; the full-file reference does not
   apply. Sampling provenance is embedded in `environment.json`; the CLI
   measurements are saved directly under `results/orlib_projected/`.
-- **Originals:** The default runs both Greedy variants and both Branch and Bound
-  variants on all nine unchanged benchmarks. Each trial starts a separate
+- **Originals:** The notebook runs all six solvers on all nine unchanged
+  benchmarks. Without `--algorithms`, the CLI defaults to both Greedy variants
+  and both Branch and Bound variants. Each trial starts a separate
   process, sequentially, and has the same wall-clock deadline (including worker
   startup and validation). `time_ms` measures only completed solver calls.
   `runs.csv` is flushed after each trial; `solutions.jsonl` lists only validated
@@ -154,11 +185,8 @@ python -m min_cover_set.benchmark_comparison full experiments/benchmarks.json --
   solver seeds for Randomized Greedy. Set `--repeats` and `--solver-seeds`
   explicitly for a final experiment.
 
-To test all six methods under a time budget on full-size files, append
-`--algorithms greedy randomized_greedy brute_force dynamic_programming branch_and_bound binary_branch_and_bound`
-to the second command. DP also stops at `--max-dp-states` (default 100,000):
-this is a state cap, not a byte limit. Do not treat a limit as a poor-quality
-solution. Use a new output directory for each run.
+DP also stops at `--max-dp-states` (default 100,000 states). Use a new output
+directory for each CLI run.
 
 ```bash
 python -m pip install -e ".[notebook]"
@@ -175,24 +203,25 @@ on the same original file. The trade-off plot separates optimality gaps from
 signed gaps to historical best-known bounds; missing and unfinished runs have
 no quality score.
 
-## Jupyter Notebook
+## Application and submission results
 
-The notebooks follow the manifests in `experiments/`: the first materializes
-generated cases as JSON under `data/experiment_instances/`, and the second runs
-the benchmark runner for exact and scalable experiment groups. Results are
-written under `results/` and include runtime, cardinality, validation and
-reference-aware summaries:
+[Notebook 03](notebooks/03_real_world_application.ipynb) evaluates 27
+wireless-tower instances from one manifest. It runs all six algorithms on the
+nine small cases and both greedy methods on the 18 larger cases, then writes a
+fresh `results/wireless_towers_*/` directory.
 
 ```bash
 python -m pip install -e ".[notebook]"
-jupyter notebook notebooks/01_generate_data.ipynb
 jupyter notebook notebooks/02_evaluate_results.ipynb
+jupyter notebook notebooks/03_real_world_application.ipynb
 ```
 
 The optional extra installs Jupyter and its kernel as well as the plotting
 libraries. The core algorithms need only the Python standard library.
-The notebooks write generated data to `data/` and evaluation results to
-`results/` in the repository.
+For submission, include the result directories and matching generated-input
+directories printed by the notebooks for the runs cited in the report. Keep
+their locations relative to the repository root so the metadata links resolve.
+Git ignores `results/`, so include the result directories explicitly.
 
 ## Greedy and randomized greedy
 

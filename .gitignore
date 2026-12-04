@@ -11,10 +11,6 @@ build/
 .DS_Store
 .ipynb_checkpoints/
 
-# Local experiment results
-/results/
-/reports/
-
 # Handoff packages and personal instructions
 /MinimumCoverSet*.zip
 /*.bundle
