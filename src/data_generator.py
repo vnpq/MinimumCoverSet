@@ -56,7 +56,7 @@ def generate_geographic_instance(
         }
         subsets[f"tower_{index}"] = covered
 
-    # Keep the feasibility convention used by the existing notebook experiments.
+    # Keep the notebook's nearest-site fallback.
     for target in universe:
         nearest = min(towers, key=lambda tower: (math.dist(tower, target), tower))
         index = towers.index(nearest) + 1

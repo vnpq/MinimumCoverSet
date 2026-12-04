@@ -148,7 +148,7 @@ def _run_request(payload: dict, solve: bool) -> dict:
 
     results = []
     if solve:
-        # Serial requests keep concurrently opened tabs from timing solvers against each other.
+        # Run one comparison at a time for fair timing.
         if not SOLVE_LOCK.acquire(blocking=False):
             raise RuntimeError("Another comparison is running. Try again when it finishes.")
         try:

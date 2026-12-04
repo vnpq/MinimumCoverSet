@@ -391,7 +391,7 @@ function drawMap() {
     canvas.height = Math.round(height * ratio);
   }
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  context.fillStyle = "#edf4ed";
+  context.fillStyle = "#edf5f7";
   context.fillRect(0, 0, width, height);
   if (!instance?.targets.length) return;
 
@@ -413,7 +413,7 @@ function drawMap() {
   const y = (vertical) => height / 2 - (vertical - (limits.top + limits.bottom) / 2) * scale;
   const unitStep = niceStep(40 / scale);
   const gridStep = unitStep * scale;
-  context.strokeStyle = "#dce7dc";
+  context.strokeStyle = "#dae7ec";
   context.lineWidth = 1;
   context.beginPath();
   for (let column = x(limits.left) % gridStep; column <= width; column += gridStep) {
@@ -434,9 +434,9 @@ function drawMap() {
       context.lineTo(x(horizontal), y(vertical));
     }
     context.closePath();
-    context.fillStyle = "#d6e8d9ba";
+    context.fillStyle = "#dbe9edc9";
     context.fill();
-    context.strokeStyle = "#657f70";
+    context.strokeStyle = "#688790";
     context.lineWidth = 1.15;
     context.stroke();
   }
@@ -453,8 +453,8 @@ function drawMap() {
     context.beginPath();
     context.arc(x(candidate.x), y(candidate.y), instance.radius * scale, 0, Math.PI * 2);
     const highlight = candidate.id === selectedSite;
-    context.fillStyle = highlight ? "#1c9a8150" : "#43a37e24";
-    context.strokeStyle = highlight ? "#006853" : "#26795e7d";
+    context.fillStyle = highlight ? "#21877b49" : "#4e9f8c23";
+    context.strokeStyle = highlight ? "#226d62" : "#397f7791";
     context.lineWidth = highlight ? 2 : 1;
     context.fill();
     context.stroke();
@@ -466,8 +466,8 @@ function drawMap() {
     const missing = unreachable.has(target.id);
     const inCover = covered.has(target.id);
     const highlight = focusTargets.has(target.id);
-    context.strokeStyle = missing ? "#983f20" : highlight ? "#075b47" : inCover ? "#28705e" : "#496b76";
-    context.fillStyle = missing ? "#f4af80" : highlight ? "#17856c" : inCover ? "#5aac95" : "#fbfdfc";
+    context.strokeStyle = missing ? "#983f20" : highlight ? "#185a53" : inCover ? "#266d64" : "#496572";
+    context.fillStyle = missing ? "#f4af80" : highlight ? "#358e81" : inCover ? "#66a99e" : "#fff";
     context.lineWidth = highlight ? 2 : 1.3;
     context.beginPath();
     context.arc(px, py, highlight || missing ? 5 : 3.6, 0, Math.PI * 2);
@@ -485,8 +485,8 @@ function drawMap() {
     const highlight = candidate.id === selectedSite;
     const size = highlight ? 10 : selected ? 8 : 6;
     context.lineWidth = selected ? 1.5 : 1.1;
-    context.strokeStyle = highlight ? "#38275b" : selected ? "#51437f" : "#685f91";
-    context.fillStyle = highlight ? "#59468f" : selected ? "#625398" : "#f9f8ff";
+    context.strokeStyle = highlight ? "#58283a" : selected ? "#773c4f" : "#945e6d";
+    context.fillStyle = highlight ? "#7d354e" : selected ? "#9a4f64" : "#fff";
     context.fillRect(px - size / 2, py - size / 2, size, size);
     context.strokeRect(px - size / 2, py - size / 2, size, size);
     const state = selected ? "selected site" : "candidate site";
