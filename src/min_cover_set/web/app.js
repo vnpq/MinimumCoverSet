@@ -391,7 +391,7 @@ function drawMap() {
     canvas.height = Math.round(height * ratio);
   }
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  context.fillStyle = "#edf5f7";
+  context.fillStyle = "#edf4ef";
   context.fillRect(0, 0, width, height);
   if (!instance?.targets.length) return;
 
@@ -413,7 +413,7 @@ function drawMap() {
   const y = (vertical) => height / 2 - (vertical - (limits.top + limits.bottom) / 2) * scale;
   const unitStep = niceStep(40 / scale);
   const gridStep = unitStep * scale;
-  context.strokeStyle = "#dae7ec";
+  context.strokeStyle = "#dce8df";
   context.lineWidth = 1;
   context.beginPath();
   for (let column = x(limits.left) % gridStep; column <= width; column += gridStep) {
@@ -434,9 +434,9 @@ function drawMap() {
       context.lineTo(x(horizontal), y(vertical));
     }
     context.closePath();
-    context.fillStyle = "#dbe9edc9";
+    context.fillStyle = "#dce9dfd9";
     context.fill();
-    context.strokeStyle = "#688790";
+    context.strokeStyle = "#638475";
     context.lineWidth = 1.15;
     context.stroke();
   }
