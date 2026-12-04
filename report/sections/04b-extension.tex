@@ -1,0 +1,61 @@
+\subsection{Additional original benchmark inputs}
+The second run covers all 15 originals in two batches under the
+same settings and solver hashes. It keeps the repetition and seed
+settings of the archived originals, uses a 4\,s wall limit, and adds a
+512\,MiB ceiling on sampled worker memory. DP keeps its 100,000-state
+cap. The tighter limits make the larger cases feasible to test on
+the same machine.
+
+\begin{reporttable}
+\centering\small
+\caption{The six additional OR-Library inputs. Historical upper bounds are from
+Naji-Azimi \cite{azimi2010}. Randomized results are in seed order.
+T denotes a timeout.}
+\label{tab:extension}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Input & \(n\) & \(m\) & Bound & Greedy & Randomized\\ \midrule
+CLR12 & 2047 & 495 & 23 & 31 & 29, 29, 29\\
+CLR13 & 4095 & 715 & 23 & 33 & T, T, T\\
+CYC8 & 1792 & 1024 & 344 & 385 & 380, 380, 379\\
+CYC9 & 4608 & 2304 & 793 & 893 & T, T, T\\
+CYC10 & 11520 & 5120 & 1826 & 2107 & T, T, T\\
+CYC11 & 28160 & 11264 & 4140 & T & T, T, T\\
+\bottomrule
+\end{tabular}
+\end{reporttable}
+
+On the six added cases, 11 of 48 trials return a cover, 30 time
+out, and 7 reach a resource limit. Brute Force and Element \BB{} time
+out on every case. DP reaches the state cap on five and times out
+on CYC11. Binary \BB{} reaches the memory ceiling on CYC10 and CYC11
+and times out on the other four. The CYC10 Greedy call takes 2.48\,s.
+Randomized Greedy completes all seeds on CLR12 and CYC8, with median
+times of 1.51\,s and 2.94\,s, respectively. None of the six additions
+has a certified optimum.
+
+\begin{reporttable}
+\centering\small
+\caption{All 15 original inputs under the common 4\,s / 512\,MiB protocol.
+Counts are trials. Limit denotes a resource-limit stop.}
+\label{tab:common-budget}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Feasible & Optimal & Timeout & Limit\\ \midrule
+Greedy & 14 & 0 & 1 & 0\\
+Randomized Greedy & 33 & 0 & 12 & 0\\
+Brute Force & 0 & 0 & 15 & 0\\
+Bitmask DP & 0 & 0 & 1 & 14\\
+Element \BB{} & 0 & 1 & 14 & 0\\
+Binary \BB{} & 0 & 5 & 8 & 2\\
+\midrule
+All methods & 47 & 6 & 51 & 16\\
+\bottomrule
+\end{tabular}
+\end{reporttable}
+
+Table~\ref{tab:common-budget} summarizes 120 trials. Element
+\BB{} proves one E optimum under this protocol, compared with five
+in the archived 30\,s run. Binary \BB{} proves all five under both.
+The hardware, source worktree, and resource limits differ between
+runs, so the results do not isolate the effect of the shorter deadline.

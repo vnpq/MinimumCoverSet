@@ -1,0 +1,102 @@
+\section{Wireless coverage planning}
+\label{sec:application}
+A candidate site \(j\) covers commune centre \(i\) when the great-circle
+distance is at most the chosen radius \(R\). With latitude \(\phi\) and
+longitude \(\lambda\) in radians, we use
+\[
+ \begin{aligned}
+ q_{ij}&=\sin^2\!\tfrac{\phi_i-\phi_j}{2}
+ +\cos\phi_i\cos\phi_j\sin^2\!\tfrac{\lambda_i-\lambda_j}{2},\\
+ d(i,j)&=2R_{\mathrm E}\arcsin\sqrt{q_{ij}},
+ \quad R_{\mathrm E}=6371.0088\ {\rm km}.
+ \end{aligned}
+\]
+A covered pair sets \(A_{ij}=1\) in Equation~\eqref{eq:set-cover}.
+Every candidate site has unit cost.
+
+\textbf{Real inputs.} In Lyon, Grenoble, and Saint-\'Etienne, we sample 24
+official API G\'eo commune centres per metro area by farthest-first
+selection, starting from the central city. Outlines come from API G\'eo
+and IGN \cite{apigeo,ign}. From the 31 October 2026 ANFR snapshot
+\cite{anfr}, we find each centre's nearest in-area support with in-service
+4G or 5G records. Deduplication leaves 24 candidate sites per area.
+The provenance and licenses are in the geographic JSON files. We choose
+7\,km as a common radius that covers every target and leaves a useful
+comparison among the solvers.
+
+\begin{reporttable}
+\centering\small
+\caption{Real metropolitan cases at 7\,km. All methods cover the 24 target centres, and the four exact methods agree.
+Randomized results show median [minimum--maximum] across 10 seeds.}
+\label{tab:city}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Metro area & Greedy & Randomized & Optimum\\ \midrule
+Lyon & 8 & 8 [7--8] & 7\\
+Grenoble & 7 & 6 [6--6] & 6\\
+Saint-\'Etienne & 11 & 10 [9--10] & 9\\
+\bottomrule
+\end{tabular}
+\end{reporttable}
+
+In Lyon and Grenoble, Greedy needs one additional site. In
+Saint-\'Etienne it needs two (Table~\ref{tab:city}).
+\begin{reportfigure}
+\centering
+\includegraphics[width=0.95\linewidth]{figures/city_maps.pdf}
+\caption{One optimal selection for each metropolitan area at 7\,km.}
+\label{fig:citymaps}
+\end{reportfigure}
+
+Randomized Greedy reaches the optimum in 4 of 10 runs in Lyon,
+10 of 10 in Grenoble, and 1 of 10 in Saint-\'Etienne.
+The 75 serial trials use three repeats per deterministic solver,
+randomized seeds \(0,\ldots,9\), a 3\,s wall limit, and 100,000 DP
+states. Element \BB{} has the lowest median time among exact
+methods in all three cities (0.25, 0.23, and 0.75\,ms). Brute Force
+takes 160, 57, and 845\,ms, respectively. The archive includes the
+timing spread by method and city.
+
+The minimum feasible radius equals the greatest distance from a
+target to its nearest site. It is 1.339\,km in Lyon, 2.558\,km in
+Grenoble, and 3.913\,km in Saint-\'Etienne. At 1\,km, only 23, 12,
+and 13 targets are reachable, respectively. Increasing the radius
+can only add incidences. At 12\,km the exact covers need 3, 3,
+and 4 sites (Figure~\ref{fig:radius}).
+
+\begin{reportfigure}
+\centering
+\includegraphics[width=0.98\linewidth]{figures/city_radius.pdf}
+\caption{Radius sensitivity with fixed geographic candidate pools.}
+\label{fig:radius}
+\end{reportfigure}
+
+\textbf{Simulated inputs.} The archived notebook uses grids
+\((n,m)=(10,6),(30,18),(60,36)\), with radii \(1,2,3\) and three instance
+seeds. It runs all six solvers on the nine small cases and both
+heuristics on the 18 larger cases. On the small grid, each exact method
+and Randomized Greedy average 2.22 sites, compared with 2.33 for Greedy.
+The two heuristics average 5.78 and 4.92 sites at \(n=30\), then 10.56
+and 9.68 at \(n=60\). The archived generator can connect a target
+beyond its nominal radius to guarantee feasibility.
+
+\textbf{Planner.} The browser uses the radius strictly in both seeded-grid
+and metropolitan modes. It identifies uncovered targets before solving,
+runs the six methods with a 3\,s wall limit per solver, and compares
+cover size, coverage, time, and solver status. The comparison uses a
+proven optimum when available and the smallest valid cover otherwise.
+The map labels official commune centres and highlights selected sites
+(Figure~\ref{fig:planner}). An expandable evaluation panel compares
+cover size, solver time, target coverage, completion, and the gap to
+the available reference. The distance model ignores terrain,
+interference, service availability, demand, capacity, and variable
+costs. Its covers illustrate the algorithm trade-off under a shared
+assumption.
+
+\begin{reportfigure}
+\centering
+\includegraphics[width=0.80\linewidth,height=0.43\textheight,keepaspectratio]{figures/coverage-lab.png}
+\caption{Coverage Lab at 7\,km in Saint-\'Etienne. The map names sampled
+communes and highlights the nine-site optimal cover.}
+\label{fig:planner}
+\end{reportfigure}

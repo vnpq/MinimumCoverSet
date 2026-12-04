@@ -1,0 +1,20 @@
+\section{Problem and objectives}
+\label{sec:problem}
+Given a universe \(U=\{u_1,\ldots,u_n\}\) and candidate sets
+\(S_1,\ldots,S_m\subseteq U\), minimum set cover seeks the fewest sets whose
+union is \(U\). Write \(A_{ij}=1\) if \(u_i\in S_j\), and \(0\) otherwise.
+The unit-cost problem is
+\begin{equation}
+ \begin{aligned}
+ \min_{x\in\{0,1\}^m}\;&\sum_{j=1}^m x_j\\
+ \text{subject to}\;&\sum_{j=1}^m A_{ij}x_j\geq 1
+ \quad (i=1,\ldots,n).
+ \end{aligned}
+ \label{eq:set-cover}
+\end{equation}
+An all-zero row makes the instance infeasible. The decision problem is
+NP-complete \cite{karp1972}.
+
+We compare cover size, solver time, and completion within a fixed budget as
+instance size, density, and structure change. The wireless case study uses the
+same formulation to select radio sites.

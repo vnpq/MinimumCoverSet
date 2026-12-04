@@ -1,0 +1,67 @@
+\section{Algorithms and correctness}
+\label{sec:methods}
+All six solvers accept a \code{SetCoverInstance} and return the selected
+subset names. Write \(R\) for the uncovered elements and
+\(g_{\max}=\max_j|S_j\cap R|\) for the best available gain.
+
+\subsection{Exhaustive search and bitmask dynamic programming}
+\textbf{Brute Force} checks candidate combinations in increasing size. The
+first cover is optimal because every smaller choice has already failed.
+A direct implementation uses \(O(2^m mn)\) time in the worst case and
+holds one combination at a time. We use it as an oracle on small inputs.
+
+\textbf{Dynamic Programming} \cite{bellman1957} represents covered elements
+by an \(n\)-bit mask. Let \(D_j(a)\) be the smallest number of sets from the
+first \(j\) that yield mask \(a\). Starting at \(D_0(0)=0\), process each
+candidate mask \(b_j\) with the following updates for every reachable \(a\):
+\[
+ \begin{aligned}
+ D_j(a)&\gets\min\{D_j(a),D_{j-1}(a)\},\\
+ D_j(a\lor b_j)&\gets\min\{D_j(a\lor b_j),D_{j-1}(a)+1\}.
+ \end{aligned}
+\]
+Missing states have infinite cost. Trying exclusion and inclusion at every
+step proves optimality by induction. The implementation stores the best
+subset tuple for each mask and returns the tuple for the full mask.
+There are \(O(m2^n)\) mask operations and \(O(2^n)\) states, with additional
+costs for arbitrary-length masks and tuple copies.
+
+\subsection{Two branch-and-bound searches}
+Both variants use the lower bound \(\lceil |R|/g_{\max}\rceil\) on the
+number of additional sets \cite{lawler1966}. A future choice can cover at
+most \(g_{\max}\) currently uncovered elements. The search prunes when the
+number already selected plus this bound reaches the incumbent size.
+A node with uncovered elements and no positive gain is infeasible.
+
+\textbf{Element \BB} picks an uncovered element incident to the fewest
+candidate sets. It branches on each way to cover that element, covering
+every possible completion because each must contain one of those sets.
+Each selection shrinks \(R\), so the recursion depth is at most \(n\),
+though different orders may reach the same cover. The search finds its
+first incumbent during branching and can still take exponential time.
+
+\textbf{Binary \BB} sorts nonempty candidates by descending size and
+breaks ties by name. Starting with a Greedy incumbent, it branches on
+including or excluding the next set. It skips inclusions with zero gain and
+exclusions whose remaining suffix cannot cover \(R\). Both rules preserve
+the possibility of improving the incumbent. The gain bound uses only
+the available suffix. The tree has at most \(O(2^m)\) nodes and depth \(O(m)\).
+Stored suffix unions can occupy \(O(mn)\) entries.
+
+\subsection{Greedy and multi-start Randomized Greedy}
+\textbf{Greedy} chooses the set with maximum gain \(|S_j\cap R|\) at
+each step and breaks ties by identifier. The gain stays positive until
+a feasible input is covered. For \(d=\max_j |S_j|\), the cover has size at
+most \(H_d\,\opt\), where \(H_d=\sum_{i=1}^{d}1/i\) \cite{chvatal1979}.
+Charging each newly covered element the reciprocal of the iteration's
+gain bounds the total charge to any optimal set by \(H_d\): when \(q\)
+of its elements remain, Greedy covers at least \(q\) new elements.
+For a \(k\)-set result, repeated gain scans give a coarse \(O(kmn)\) bound.
+
+\textbf{Randomized Greedy} samples uniformly from the best positive-gain
+candidates using a private generator. After constructing a cover, it
+removes redundant sets and updates the remaining coverage counts. The
+initial incumbent is the Greedy cover after the same cleanup, guaranteeing
+a final size no greater than Greedy's. The restricted list follows a
+GRASP construction \cite{feo1995}. Each restart adds gain scans, candidate
+sorts, and a cleanup pass.

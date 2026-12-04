@@ -1,0 +1,60 @@
+\section{Experimental design}
+\label{sec:design}
+\textbf{Inputs.} To ensure feasibility, the generator assigns every element
+to one uniformly sampled set. It then adds each other membership with
+probability \(p\). The expected density is \(p+(1-p)/m\), and we record
+the realized density \(\sum_j |S_j|/(nm)\). All synthetic designs use
+instance seeds \(11,22,33\). The small grid admits an exhaustive oracle,
+the medium grid varies \(n\), \(m\), and \(p\) independently, and the large
+grid uses \(m=2n\) to measure heuristic scaling.
+
+The archived benchmark run uses nine original unit-cost OR-Library files
+\cite{orlibrary,grossmanwool,uscp}. A separate run evaluates 15 original inputs. We also sample columns without replacement, reject
+draws that cover too few rows, and sample rows from their union. Each of
+these projections has its own exhaustive optimum. The archive records its
+original row and column identifiers and the source file hash.
+
+\begin{reporttable}
+\centering\small
+\caption{Design of the archived synthetic and benchmark cohorts.}
+\label{tab:design}
+\begin{tabular}{@{}p{0.20\linewidth}p{0.54\linewidth}r@{}}
+\toprule
+Cohort & Instance grid & Cases\\ \midrule
+Small synthetic & \((n,m)\in\{(6,8),(10,14),(14,18)\}\), \(p\in\{.10,.30,.70\}\) & 27\\
+Medium synthetic & \(n\in\{20,32\}\), \(m\in\{32,48\}\), \(p\in\{.08,.20,.45\}\) & 36\\
+Scalable synthetic & \(n\in\{20,100,300\}\), \(m=2n\), \(p\in\{.05,.15,.50\}\) & 27\\
+Projections & 9 sources \(\times\) 3 sizes \(\{(8,12),(12,16),(16,20)\}\) \(\times\) 3 projection seeds & 81\\
+Originals & 5 E, 2 CLR, and 2 CYC original unit-cost inputs & 9\\
+\bottomrule
+\end{tabular}
+\end{reporttable}
+
+\textbf{Timing.} Methods in a cohort use identical inputs and an independent
+cover validator. Small, scalable, and projected runs use one warm-up per
+method, three deterministic repeats to reduce timer noise, and twenty
+randomized seeds \(0,\ldots,19\) to estimate variability. Medium and original
+runs use serial spawned workers, one deterministic run, and randomized
+seeds \(0,1,2\). The medium grid tests rapid completion with a 1\,s limit
+and skips Brute Force and DP. The original run allows 30\,s and caps DP
+at 100,000 states. Randomized Greedy uses 30 restarts and a three-candidate
+list throughout. Wall limits include startup and validation. Solver times
+exclude those stages as well as input parsing, generation, and oracle
+calculation. The archived runs used Python 3.10.20 on macOS arm64 with 11
+logical CPUs. Git recorded a dirty worktree, but the six core solver hashes
+match the packaged implementations and the exact inputs are retained.
+
+\textbf{Metrics.} For a cover of size \(c\), the optimality gap is
+\(100(c-\opt)/\opt\) when the optimum is known and positive. For a historical
+feasible upper bound \(b\), we instead report the signed gap \(100(c-b)/b\).
+E1--E5 have reported optimum 5 \cite{li2017}. The CLR and CYC values from
+Naji-Azimi \cite{azimi2010} are upper bounds. Unfinished runs count toward
+completion statistics and contribute no runtime or cover-size value.
+For repeated trials we summarize each instance before pooling across
+cases. Interquartile bars show spread across inputs. We keep timings from
+different protocols and hardware in separate cohorts.
+
+The audit revalidated 5,392 returned covers across 5,490 archived rows.
+It checked input hashes, solution identifiers, coverage, and cardinality.
+The remaining rows comprise 72 medium-case omissions, 17 timeouts, and
+9 state-limit stops.

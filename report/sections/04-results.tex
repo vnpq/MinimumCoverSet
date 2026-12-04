@@ -1,0 +1,94 @@
+\section{Results and interpretation}
+\label{sec:results}
+\subsection{Controlled synthetic instances}
+The four exact solvers agree on all 27 small instances. Greedy matches
+the optimum on 25 (92.6\%, mean gap 1.48\%), and Randomized Greedy
+matches it in all 540 trials. Median per-instance times are 0.007\,ms
+for Greedy, 0.019 for Brute Force, 0.026 for Binary \BB, 0.034 for
+Element \BB, 0.066 for DP, and 0.398 for Randomized Greedy.
+On these small families, exhaustive search stops early when the
+optimal cover is short (Figure~\ref{fig:small}).
+
+\begin{reportfigure}
+\centering
+\includegraphics[width=0.98\linewidth]{figures/small-exact.png}
+\caption{Small synthetic cases. Points summarize three generated instances
+per size and density. Error bars show the interquartile range across
+per-instance summaries. Results are from the archived evaluation cohort.}
+\label{fig:small}
+\end{reportfigure}
+
+Both \BB{} methods prove all 36 medium-case optima. Median times are
+0.507\,ms for Element \BB{} and 0.605\,ms for Binary \BB{}. At \(p=.08\),
+the medians are 0.783 and 2.908\,ms, while at \(p=.45\) they are
+0.298 and 0.280\,ms. A sparse matrix may require more selections and
+leave more work for the include/exclude tree. We did not record node
+counts. The largest observed gaps are 37.5\% for Greedy and 20.0\%
+for Randomized Greedy.
+
+\begin{reportfigure}
+\centering
+\includegraphics[width=\linewidth]{figures/scalable.png}
+\caption{Scalable synthetic runs. Runtime and cover cardinality by size and
+requested density. Points summarize per-instance medians. Error bars show their
+interquartile range across the three data seeds.}
+\label{fig:scalable}
+\end{reportfigure}
+
+Randomized Greedy improves the per-instance median cover on 10 of
+the 27 scalable cases and ties on 17. At \(n=300,\ m=600\) and
+\(p=.05\), the median drops from 29 to 27 sets as time grows from
+6.9 to 278.1\,ms. At \(p=.50\), both methods use 5 sets and take
+4.4 and 154.5\,ms, respectively (Figure~\ref{fig:scalable}).
+These cases lack exact references.
+
+\subsection{Projections and original OR-Library inputs}
+On the 81 projections, both \BB{} variants are faster by median
+time than Brute Force and DP (Table~\ref{tab:projections}). Randomized
+Greedy hits the optimum in 99.57\% of trials. Its mean per-instance
+median gap is zero even though a few seeds miss the optimum.
+
+\begin{reporttable}
+\centering\small
+\caption{Results on 81 benchmark projections, grouped by method. Exact
+methods completed all instances. Time is the median of per-instance medians.
+Gap is the mean of per-instance median gaps. Hits count trials at the optimum.}
+\label{tab:projections}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & Time (ms) & Gap (\%) & Hits (\%)\\ \midrule
+Greedy & 0.0145 & 4.16 & 81.48\\
+Randomized Greedy & 0.6884 & 0.00 & 99.57\\
+Brute Force & 1.0062 & 0.00 & 100.00\\
+Bitmask DP & 0.1778 & 0.00 & 100.00\\
+Element \BB{} & 0.0461 & 0.00 & 100.00\\
+Binary \BB{} & 0.0406 & 0.00 & 100.00\\
+\bottomrule
+\end{tabular}
+\end{reporttable}
+
+\begin{reportfigure}
+\centering
+\includegraphics[width=0.93\linewidth]{figures/original-completion.png}
+\caption{Original OR-Library cohort, with a 30\,s wall budget per trial.
+Cells show completed over attempted repeats. Completion counts both
+validated heuristic covers and exact proofs.}
+\label{fig:orig}
+\end{reportfigure}
+
+Both heuristics return covers in every trial on the nine archived
+originals. Brute Force times out on all nine and DP reaches the state
+cap. Both \BB{} methods prove optimum 5 on each E case and time out
+on CLR and CYC (Figure~\ref{fig:orig}). Greedy also finds a five-set
+cover on E1--E5. On those five files, the median solver times are
+0.785\,ms for Greedy, 34.074\,ms for Randomized Greedy, 871.666\,ms for
+Binary \BB{}, and 8020.838\,ms for Element \BB{}. Binary \BB{}
+provides the quicker proof under this protocol.
+
+Greedy uses 32 and 30 sets on CLR10 and CLR11. The randomized medians
+are 30 and 28. On CYC6 and CYC7, the corresponding values are
+64 and 155 versus 62 and 152. The median signed gap to the historical
+bounds drops from 29.22\% to 20.87\% on CLR and from 7.15\% to 4.44\%
+on CYC. The exact optima remain unknown.
+
+\input{sections/04b-extension}

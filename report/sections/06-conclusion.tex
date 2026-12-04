@@ -1,0 +1,10 @@
+\section{Conclusion}
+\label{sec:conclusion}
+Greedy is a practical default for quick feasible covers. Randomized
+restarts are useful when saving sites justifies the extra runtime.
+For exact solutions, exhaustive search works well on tiny families,
+while bitmask DP needs a manageable number of reachable masks.
+Branch and bound extends the size of instances for which an exact
+certificate is practical, though the larger CLR and CYC cases still
+exceed the tested budgets. Recording search-node counts would help
+explain the effect of the two branching rules.
