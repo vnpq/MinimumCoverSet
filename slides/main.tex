@@ -1,0 +1,368 @@
+\documentclass[xcolor=svgnames,aspectratio=169]{beamer}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,arrows.meta}
+
+\usetheme{Madrid}
+\definecolor{cyan}{RGB}{5,40,100}
+\definecolor{accentgold}{RGB}{222,151,35}
+\definecolor{pastelblue}{RGB}{222,235,249}
+\usecolortheme[named=cyan]{structure}
+\setbeamercolor{block title}{bg=cyan,fg=white}
+\setbeamercolor{block body}{bg=cyan!4,fg=black}
+\setbeamercolor{exampleblock title}{bg=cyan!78!black,fg=white}
+\setbeamercolor{exampleblock body}{bg=cyan!7,fg=black}
+\setbeamercolor{alertblock title}{bg=accentgold!88!black,fg=white}
+\setbeamercolor{alertblock body}{bg=pastelblue,fg=black}
+\setbeamercolor{metricbox}{bg=pastelblue,fg=black}
+\setbeamercolor{frametitle}{bg=cyan,fg=white}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamercolor{title in head/foot}{bg=cyan!30,fg=white}
+\setbeamercolor{author in head/foot}{bg=cyan,fg=white}
+\newcommand{\metricbox}[2]{%
+  \begin{beamercolorbox}[wd=\linewidth,rounded=true,sep=0.65em,center]{metricbox}%
+    {\huge\bfseries\textcolor{cyan}{#1}}\\[-2pt]
+    {\scriptsize #2}%
+  \end{beamercolorbox}%
+}
+\setbeamertemplate{itemize item}{\textbullet}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{page number in head/foot}{}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.5ex,dp=1ex,center]{author in head/foot}%
+    \makebox[\paperwidth]{%
+      \makebox[.20\paperwidth][c]{Advanced Algorithms}%
+      \makebox[.60\paperwidth][c]{Minimum Set Cover Project}%
+      \makebox[.20\paperwidth][c]{\insertframenumber/\inserttotalframenumber}%
+    }%
+  \end{beamercolorbox}%
+}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+
+\title{Minimum Set Cover Project}
+\author[Minimum Set Cover project team]{Nguyen Phuc-Minh \and Cao Phuong-Dang \and Pham Tuan-Hiep \and Vo Nguyen-Phuong-Quynh}
+\institute{Machine Learning \& Data Mining Master 1\\University Jean Monnet}
+\date{}
+
+\begin{document}
+
+{\setbeamertemplate{footline}{}
+  \begin{frame}[plain]
+    \begin{tikzpicture}[remember picture,overlay]
+      \node[anchor=north west] at
+      ([xshift=0.38cm,yshift=-0.28cm]current page.north west)
+      {\includegraphics[width=2.2cm]{logo/UJM-logo.png}};
+      \node[anchor=north east] at
+      ([xshift=-0.42cm,yshift=-0.28cm]current page.north east)
+      {\includegraphics[width=2.2cm]{logo/FST-logo.png}};
+      \node[anchor=north,align=center,text=black] at
+      ([yshift=-0.5cm]current page.north)
+      {\Large\bfseries University Jean Monnet -- Saint-Etienne\\[3pt]
+      \large Machine Learning \& Data Mining Master 1};
+      \node[anchor=north,font=\Large\bfseries,text=black] at
+      ([yshift=-2.5cm]current page.north)
+      {Advanced Algorithms};
+      \node[rounded corners=8pt,fill=black!25,minimum width=13.4cm,minimum height=2.3cm]
+      at ([xshift=0.12cm,yshift=-0.12cm]current page.center) {};
+      \node[rounded corners=8pt,fill=cyan,text=white,align=center,
+        text width=12.6cm,minimum width=13.4cm,minimum height=2.3cm,
+      inner sep=8pt,font=\LARGE] at (current page.center)
+      {\inserttitle};
+      \node[anchor=north,align=center,text=black] at ([yshift=2.2cm]current page.south)
+      {\large Nguyen Phuc-Minh \qquad Cao Phuong-Dang\\[3pt]
+      \large Pham Tuan-Hiep \qquad Vo Nguyen-Phuong-Quynh};
+    \end{tikzpicture}
+\end{frame}}
+
+
+\begin{frame}{How many sites do we need?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.32\textwidth}
+    {\bfseries\textcolor{cyan}{Targets}}\par
+    {\small The universe \(U\) contains the locations that need coverage.}
+    \column{0.32\textwidth}
+    {\bfseries\textcolor{accentgold!85!black}{Candidate sites}}\par
+    {\small Each site \(j\) covers a subset \(S_j\subseteq U\) and has unit cost.}
+    \column{0.32\textwidth}
+    {\bfseries\textcolor{cyan}{Minimum cover}}\par
+    {\small Select the fewest sites while covering every target.}
+  \end{columns}
+  \vspace{0.5cm}
+  \begin{block}{Set Cover formulation}
+    \[
+      \min \sum_{j=1}^{m}x_j
+      \qquad \text{subject to} \qquad
+      \sum_{j:\,i\in S_j}x_j\geq 1\ \ (i\in U),
+      \qquad x_j\in\{0,1\}.
+    \]
+  \end{block}
+  \vfill
+  \centering\small Which solvers can find a cover quickly, and which can prove it is optimal?
+\end{frame}
+
+\begin{frame}{Project overview}
+  We compare the cover size and running time of six methods on the same instances.
+  \vspace{0.3cm}
+
+  \begin{columns}[T,onlytextwidth]
+    \column{0.53\textwidth}
+    \begin{block}{Six methods}
+      \small
+      \textbf{Exact methods}\\
+      Element Branch and Bound, Binary Branch and Bound, Brute Force and Bitmask Dynamic Programming.
+      \par\smallskip
+      \textbf{Heuristics}\\
+      Greedy and Randomized Greedy.
+    \end{block}
+    \column{0.43\textwidth}
+    \begin{exampleblock}{Six targets, three candidate sets}
+      \small
+      \(U=\{0,1,2,3,4,5\}\).
+      \[
+        \begin{aligned}
+          S_1&=\{0,1,2,3\} \\
+          S_2&=\{0,1,4\} \\
+          S_3&=\{2,3,5\}
+        \end{aligned}
+      \]
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Element Branch and Bound}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+    \begin{block}{Choose a target with few options}
+      \small
+      Find the uncovered element that belongs to the fewest candidate sets. Try each set that covers it. Recurse on the uncovered elements in each branch.
+    \end{block}
+    \column{0.47\textwidth}
+    \begin{exampleblock}{A choice the search must make}
+      \small
+      In the six-target example, only \(S_2\) covers target 4, and only \(S_3\) covers target 5. Selecting these two sets covers the entire universe.
+    \end{exampleblock}
+  \end{columns}
+  \begin{block}{When can the search stop exploring a branch?}
+    \small
+    If five targets remain and any one set can cover at most two of them, at least \(\lceil 5/2\rceil=3\) more sets are needed. Prune when this bound plus the current selection size reaches the best cover size found so far.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Binary Branch and Bound}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+    \begin{block}{Decide on one set at a time}
+      \small
+      Use Greedy (largest uncovered gain first) to find an initial cover. Sort candidates by descending size and branch on the next set.
+      \begin{itemize}
+        \item Include it if it covers a new element.
+        \item Skip it if the remaining sets can still cover every uncovered element.
+      \end{itemize}
+    \end{block}
+    \column{0.47\textwidth}
+    \begin{exampleblock}{One exclusion that can be pruned}
+      \small
+      In the six-target example, after skipping \(S_1\), the search considers \(S_2\).
+      If it skips \(S_2\), target 4 stays uncovered and the remaining set \(S_3\) cannot cover it.
+    \end{exampleblock}
+  \end{columns}
+  \vfill
+  \small The gain bound uses only sets still available at that node.
+\end{frame}
+
+\begin{frame}{Greedy}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Pick the largest marginal gain}
+      \small
+      Let \(R\) be the uncovered targets. Choose an unused set \(S_j\) with the largest \(\lvert S_j\cap R\rvert\). Update \(R\) and repeat until all targets are covered.
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{exampleblock}{Three sets from Greedy}
+      \small
+      Greedy picks \(S_1\) first because it covers four targets. Targets 4 and 5 then force it to pick both \(S_2\) and \(S_3\). The minimum cover uses just \(S_2\) and \(S_3\).
+    \end{exampleblock}
+  \end{columns}
+  \vfill
+  \small The approximation factor is \(H_d\), with \(d\) the largest candidate set size.
+\end{frame}
+
+\begin{frame}{Randomized Greedy}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \begin{block}{Try different cover constructions}
+      \small
+      Rank unused sets by how many uncovered targets they cover. Sample uniformly from the three best sets with positive gain, or from all of them if fewer remain. Recompute the gains after each pick.
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{exampleblock}{A different first pick}
+      \small
+      In the same example, a run can pick \(S_2\) first and \(S_3\) next. All six targets are covered with two sets.
+    \end{exampleblock}
+  \end{columns}
+  \begin{block}{Keep the smallest cover found}
+    \small
+    Remove any set whose targets remain covered by other selected sets. Keep the smallest cover after pruning the Greedy baseline and the results of 30 random restarts.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Brute Force}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.51\textwidth}
+    \begin{block}{Search by cover size}
+      \small
+      \begin{enumerate}
+        \item Try each single candidate set.
+        \item If none covers \(U\), try every pair, then every triple, and continue by size.
+        \item Return the first combination whose union covers \(U\).
+      \end{enumerate}
+    \end{block}
+    \column{0.45\textwidth}
+    \begin{exampleblock}{Testing the pairs}
+      \small
+      In the same example, every single set leaves targets uncovered.
+      \begin{itemize}
+        \item \(S_1,S_2\) miss target 5.
+        \item \(S_1,S_3\) miss target 4.
+        \item \(S_2,S_3\) cover all six targets.
+      \end{itemize}
+      The minimum cover therefore uses two sets.
+    \end{exampleblock}
+  \end{columns}
+  \vfill
+  \small The search can examine up to \(2^m-1\) nonempty combinations.
+\end{frame}
+
+\begin{frame}{Bitmask Dynamic Programming}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.53\textwidth}
+    \begin{block}{Keep the cheapest way to reach each mask}
+      \small
+      Start with the empty mask at cost zero. For each candidate mask \(s\), copy the current states before updating them.
+      \[
+        D_{\mathrm{new}}(M\lor s)
+        \gets \min\bigl(D_{\mathrm{new}}(M\lor s),D(M)+1\bigr).
+      \]
+      Carry forward \(D(M)\) to allow skipping the set. Return the selection stored for the full mask.
+    \end{block}
+    \column{0.43\textwidth}
+    \begin{exampleblock}{Three targets, two sets}
+      \small
+      Let the bits, from left to right, represent \(c,b,a\).
+      \[
+        \begin{array}{ccl}
+          \text{Mask} & \text{Cost} & \text{Selection} \\
+          000 & 0 & \emptyset \\
+          011 & 1 & \{S_1\} \\
+          110 & 1 & \{S_2\} \\
+          111 & 2 & \{S_1,S_2\}
+        \end{array}
+      \]
+      Here \(S_1=\{a,b\}\) and \(S_2=\{b,c\}\).
+    \end{exampleblock}
+  \end{columns}
+  \vfill
+  \small Up to \(2^n\) masks can be reached.
+\end{frame}
+
+\begin{frame}{Synthetic tests show the cost of restarts}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.32\textwidth}\metricbox{27/27}{Small instances with exact agreement}
+    \column{0.32\textwidth}\metricbox{25/27}{Small Greedy covers at the optimum}
+    \column{0.32\textwidth}\metricbox{540/540}{Small Randomized Greedy trials at the optimum}
+  \end{columns}
+  \vspace{0.45cm}
+  {\small\bfseries\textcolor{cyan}{LARGE SPARSE CASES}}\par
+  \vspace{0.1cm}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+    \small At 300 elements, 600 sets and density 0.05, randomized restarts reduced the median cover from 29 to 27 sets.
+    \column{0.48\textwidth}
+    \small Median runtime rose from 6.9 to 278.1\,ms. Neither cover size has an exact reference in this cohort.
+  \end{columns}
+  \vfill
+  \centering\small Controlled generator with varying problem sizes, incidence densities and seeds.
+\end{frame}
+
+\begin{frame}{Greedy has the highest benchmark completion rate}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.64\textwidth}
+    \centering\small
+    {\setlength{\tabcolsep}{6pt}
+    \renewcommand{\arraystretch}{1.16}
+    \begin{tabular}{@{}lrrrr@{}}
+    \hline
+    Method & Feasible & Optimal & Timeout & Limit\\ \hline
+    Greedy             & 14 & 0 &  1 &  0\\
+    Randomized Greedy  & 33 & 0 & 12 &  0\\
+    Brute Force        &  0 & 0 & 15 &  0\\
+    Bitmask DP         &  0 & 0 &  1 & 14\\
+    Element B\&B       &  0 & 1 & 14 &  0\\
+    Binary B\&B        &  0 & 5 &  8 &  2\\ \hline
+    \end{tabular}}\par\medskip
+    {\scriptsize Counts are trials. Randomized Greedy uses three seeds per input.}
+    \column{0.33\textwidth}
+    \metricbox{15}{Original OR-Library inputs}
+    \vspace{0.15cm}
+    \small 120 trials with 4\,s and 512\,MiB per trial. DP also has a 100,000-state cap.
+    \par\smallskip
+    Greedy finishes in 14 of 15 trials and Randomized Greedy in 33 of 45.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Optimal site selections at 7 km}
+  \centering
+  \includegraphics[width=0.78\textwidth,height=4.10cm,keepaspectratio]{figure/city_maps.pdf}\par
+  \vspace{0.05cm}
+  {\small
+    \setlength{\tabcolsep}{11pt}
+    \begin{tabular}{@{}lrrr@{}}
+      \hline
+      Sites selected & Lyon & Grenoble & Saint-\'Etienne\\ \hline
+      Greedy & 8 & 7 & 11\\
+      Randomized Greedy (median) & 8 & 6 & 10\\
+      Exact optimum & \textbf{7} & \textbf{6} & \textbf{9}\\ \hline
+    \end{tabular}\par}
+  \vspace{0.14cm}
+  {\scriptsize Each metro area has 24 official commune centres and 24 ANFR sites. All methods cover all targets.}
+\end{frame}
+
+\begin{frame}{Choosing a solver in Coverage Lab}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.59\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=5.1cm,keepaspectratio]{figure/coverage-lab.png}\par
+    \smallskip
+    {\scriptsize Saint-\'Etienne at 7\,km in the project web app.}
+    \column{0.38\textwidth}
+    \small
+    \begin{itemize}
+      \item \textbf{Greedy} gives a fast baseline.
+      \item \textbf{Randomized restarts} can reduce the site count when extra time is available.
+      \item \textbf{Branch-and-bound} certifies the minimum if the search finishes.
+    \end{itemize}
+    \begin{alertblock}{Model limitation}
+      \small Coverage means great-circle distance within a chosen radius. Radio propagation and terrain are outside the model.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{References}
+  \small
+  \begin{itemize}
+    \item R. Bellman, \emph{Dynamic Programming}. Princeton University Press, 1957.
+    \item V. Chv\'atal, ``A Greedy Heuristic for the Set-Covering Problem,'' \emph{Mathematics of Operations Research}, 1979.
+    \item E. L. Lawler and D. E. Wood, ``Branch-and-Bound Methods: A Survey,'' \emph{Operations Research}, 1966.
+    \item T. A. Feo and M. G. C. Resende, ``Greedy Randomized Adaptive Search Procedures,'' \emph{Journal of Global Optimization}, 1995.
+    \item J. E. Beasley, \href{https://people.brunel.ac.uk/~mastjjb/jeb/orlib/scpinfo.html}{OR-Library Set Covering Problem data}.
+    \item \href{https://geo.api.gouv.fr/}{API G\'eo}, \href{https://geoservices.ign.fr/adminexpress}{IGN ADMIN EXPRESS} and \href{https://data.anfr.fr/}{ANFR open data}, metropolitan inputs.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \centering
+  {\Huge\bfseries\color{cyan}Thank you for listening.\par}
+\end{frame}
+
+\end{document}

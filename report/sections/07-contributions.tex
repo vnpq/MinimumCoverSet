@@ -1,14 +1,63 @@
-\section{Contributions}
-\label{sec:contributions}
-\begin{center}
-\small
-\begin{tabular}{@{}p{0.31\columnwidth}p{0.39\columnwidth}p{0.20\columnwidth}@{}}
+\section{Project planning and contributions}
+\label{sec:planning}
+
+\subsection{Provisional schedule}
+The provisional schedule assigned 25\% of the work to each member.
+All members shared responsibility for integrating the solvers, running
+the experiments, and writing the report.
+
+\begin{reporttable}
+\caption{Provisional schedule and responsibilities.}
+\label{tab:plan}
+\begin{tabular}{@{}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.76\linewidth}@{}}
 \toprule
-Team member & Actual contribution & Workload (\%)\\ \midrule
-Nguyen Phuc-Minh & \rule{0.95\linewidth}{0.4pt} & \rule{0.87\linewidth}{0.4pt}\\[0.35em]
-Cao Phuong-Dang & \rule{0.95\linewidth}{0.4pt} & \rule{0.87\linewidth}{0.4pt}\\[0.35em]
-Pham Tuan-Hiep & \rule{0.95\linewidth}{0.4pt} & \rule{0.87\linewidth}{0.4pt}\\[0.35em]
-Vo Nguyen-Phuong-Quynh & \rule{0.95\linewidth}{0.4pt} & \rule{0.87\linewidth}{0.4pt}\\
+Planned window & Milestone and responsibility\\ \midrule
+4--8 Nov. & Assign roles (all), define the instance format (Quynh), and draft the generator (Dang).\\
+9--15 Nov. & Implement Brute Force (Dang), Branch and Bound (Hiep), Greedy
+(Minh), and Dynamic Programming (Quynh).\\
+16--24 Nov. & Integrate solvers (all), add two methods (Hiep and Minh), and refine the generator (Dang).\\
+25 Nov.--5 Dec. & Validate the solvers and run synthetic and benchmark experiments (all).\\
+6--12 Dec. & Analyze and plot results (Quynh), then write the report and documentation (all).\\
+13--15 Dec. & Proofread, check reproducibility, and assemble the submission archive (all).\\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{reporttable}
+
+\subsection{Actual progress}
+Experiments started during integration. The progress review identified
+gaps in the saved results and six original files still to test. The
+follow-up ran all 15 files under the same protocol and kept the trial records.
+
+\begin{reporttable}
+\caption{Actual project milestones.}
+\label{tab:actual-plan}
+\begin{tabular}{@{}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.76\linewidth}@{}}
+\toprule
+Actual date & Milestone\\ \midrule
+% Fill in the dates confirmed by the group in the first column.
+& Set up the evaluation workflow and compared solvers on generated instances.\\
+& Tested the simulated wireless case and ran the first OR-Library comparison.\\
+& Reviewed benchmark coverage and identified gaps in the saved results.\\
+& Reorganized the notebooks and developed the three-city planner.\\
+& Tested all 15 originals under a common budget and saved the raw results.\\
+& Added map labels and comparison charts, then prepared the editable report.\\
+\bottomrule
+\end{tabular}
+\end{reporttable}
+
+\subsection{Individual contributions}
+\label{sec:contributions}
+\begin{reporttable}
+\caption{Planned responsibilities and actual contribution record.}
+\label{tab:contributions}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.32\linewidth}p{0.26\linewidth}r@{}}
+\toprule
+Member & Planned assignments & Actual tasks & Share (\%)\\ \midrule
+% Add the confirmed tasks and percentage in the last two columns.
+Nguyen Phuc-Minh & Greedy, heuristic, exact-solver tests & \hrulefill & \rule{1.5em}{0.4pt}\\
+Cao Phuong-Dang & Brute Force, generator, DP tests & \hrulefill & \rule{1.5em}{0.4pt}\\
+Pham Tuan-Hiep & Branch and Bound, additional method, heuristic tests & \hrulefill & \rule{1.5em}{0.4pt}\\
+Vo Nguyen-Phuong-Quynh & Model and interfaces, DP, experiment analysis & \hrulefill & \rule{1.5em}{0.4pt}\\
+\bottomrule
+\end{tabular}
+\end{reporttable}

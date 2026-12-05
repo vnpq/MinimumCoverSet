@@ -1,10 +1,26 @@
 \section{Conclusion}
 \label{sec:conclusion}
-Greedy is a practical default for quick feasible covers. Randomized
-restarts are useful when saving sites justifies the extra runtime.
-For exact solutions, exhaustive search works well on tiny families,
-while bitmask DP needs a manageable number of reachable masks.
-Branch and bound extends the size of instances for which an exact
-certificate is practical, though the larger CLR and CYC cases still
-exceed the tested budgets. Recording search-node counts would help
-explain the effect of the two branching rules.
+Greedy was the most reliable way to find a feasible cover under the
+four-second benchmark budget, finishing on 14 of the 15 original inputs.
+Randomized restarts paid off on some of the larger sparse instances. At
+the largest synthetic size, they cut the median cover by two sets at a
+density parameter of 0.05. At 0.50 both heuristics had a median of five sets.
+When solver time matters, it is worth keeping Greedy as the baseline
+and budgeting restarts where a smaller cover has practical value.
+
+The exact methods had different strengths. Brute Force provided a
+simple reference on small instances, and bitmask DP was practical while
+the number of reachable masks stayed modest. Binary \BB{} certified
+all five E optima within the four-second budget. The CLR and CYC
+instances yielded no new certificates under that protocol. Existing
+CLR and CYC references are feasible upper bounds, so closeness to them
+alone cannot establish optimality. Counting visited and pruned nodes in
+a follow-up would help explain when each branching rule pays off.
+
+The city cases show the practical size of the difference. At 7\,km,
+exact search trimmed Greedy's selection by one site in Lyon and
+Grenoble and by two in Saint-\'Etienne. Changing the radius had an even
+larger effect on the minimum for these candidate pools. To use the
+planner for a deployment decision, we would need to revisit the
+coverage model with terrain and radio propagation data and account
+for differences in demand, site capacity, and cost.

@@ -27,7 +27,7 @@ notebook = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-min_cover_set = ["geography.json", "geography/*.json", "web/*.html", "web/*.css", "web/*.js"]
+min_cover_set = ["geography/*.json", "web/*.html", "web/*.css", "web/*.js"]
 
 [tool.setuptools]
 py-modules = ["data_generator"]

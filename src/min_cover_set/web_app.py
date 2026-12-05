@@ -18,7 +18,7 @@ from .web_solvers import compare_solutions, solve_for_web, solver_options
 PACKAGE = Path(__file__).resolve().parent
 EARTH_RADIUS_KM = 6371.0088
 CITY_FILES = {
-    "lyon": "geography.json",
+    "lyon": "geography/lyon.json",
     "grenoble": "geography/grenoble.json",
     "saint-etienne": "geography/saint-etienne.json",
 }

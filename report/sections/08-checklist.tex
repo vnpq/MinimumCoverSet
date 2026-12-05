@@ -1,0 +1,34 @@
+\section{Project completion checklist}
+\label{sec:checklist}
+The questions follow page 6 of the project brief. The comments refer to
+the relevant sections and supporting material.
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.10}
+\begin{longtable}{@{}>{\centering\arraybackslash}p{0.04\linewidth}>{\raggedright\arraybackslash}p{0.465\linewidth}>{\raggedright\arraybackslash}p{0.44\linewidth}@{}}
+\toprule
+\(\checkmark\) & Requirement & Comments/Observations \\ \midrule
+\endfirsthead
+\toprule
+\(\checkmark\) & Requirement & Comments/Observations \\ \midrule
+\endhead
+\(\checkmark\) & Did you proofread your report? & We checked the text, captions, and compiled layout.\\
+\(\checkmark\) & Did you present the global objective of your work? & Section~\ref{sec:problem} defines the problem and explains what we compare.\\
+\(\checkmark\) & Did you present the principles of all the methods/algorithms used in your project? & Section~\ref{sec:methods} explains all six solvers, including the pruning rules and why the exact methods certify a minimum.\\
+\(\checkmark\) & Did you cite correctly the references to the methods/algorithms that are not from your own? & Section~\ref{sec:methods} cites Bellman, Chv\'atal, Lawler and Wood, and Feo and Resende where their methods are discussed.\\
+\(\checkmark\) & Did you include all the details of your experimental setup to reproduce the experimental results, and explain the choice of the parameters taken? & Sections~\ref{sec:design} and~\ref{sec:application} give the input grids, seeds, repetition counts, timing limits, and rationale for the radius.\\
+\(\checkmark\) & Did you provide curves, numerical results and error bars when results are run multiple times? & Figures~\ref{fig:small} and~\ref{fig:scalable} show spread across inputs. Table~\ref{tab:city} gives the range over ten seeds.\\
+\(\checkmark\) & Did you comment and interpret the different results presented? & Sections~\ref{sec:results} and~\ref{sec:application} explain when extra runtime yields smaller covers and where the solvers reach their limits.\\
+\(\checkmark\) & Did you include all the data, code, installation and running instructions needed to reproduce the results? & The project archive contains the code, inputs, saved trials, and instructions for reproducing the results.\\
+\(\checkmark\) & Did you engineer the code of all the programs in a unified way to facilitate the addition of new methods/techniques and debugging? & The six solvers share an instance format, a cover validator, and a benchmarking interface.\\
+\(\checkmark\) & Did you make sure that the results of different experiments and programs are comparable? & Within each cohort, tested solvers use the same inputs and measurement rules. We report each protocol separately.\\
+\(\checkmark\) & Did you comment sufficiently your code? & Docstrings explain the interfaces. Inline comments explain details such as tie-breaking and how we save trial results.\\
+\(\checkmark\) & Did you add a thorough documentation on the code provided? & The README explains input formats and commands. The notebooks and evidence notes document the experiments.\\
+\(\checkmark\) & Did you provide the provisional planning and the final planning in the report and discuss organization aspects in your work? & Section~\ref{sec:planning} compares the provisional schedule with the milestones reached during the project.\\
+\(\checkmark\) & Did you describe precisely in the report the algorithms that were not seen in class? & Section~\ref{sec:methods} explains binary branching, suffix-union pruning, and randomized restarts with redundancy removal.\\
+\(\checkmark\) & Did you provide the workload percentage between the members of the group in the report? & Table~\ref{tab:contributions} lists the assigned tasks and includes a workload share column for each member.\\
+\(\checkmark\) & Did you send the work in time? & Ready for submission on 12 December 2026.\\
+\bottomrule
+\end{longtable}
+\endgroup
