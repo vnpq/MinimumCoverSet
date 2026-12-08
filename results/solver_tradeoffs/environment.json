@@ -1,0 +1,268 @@
+{
+  "python": "3.12.10",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "timer": "perf_counter_ns",
+  "bb_trial_budget_s": 0.25,
+  "greedy_repeats": 20,
+  "greedy_restarts": {
+    "random_1": 1,
+    "random_5": 5,
+    "random_30": 30
+  },
+  "greedy_cases": [
+    {
+      "case": "greedy_trap",
+      "source": "Repository example",
+      "path": "examples/greedy_trap.json",
+      "reference_kind": "optimal",
+      "reference_value": 2.0,
+      "n": 6,
+      "m": 3,
+      "density": 0.5555555556,
+      "source_url": null,
+      "sha256": null,
+      "requested_density": null,
+      "data_seed": null
+    },
+    {
+      "case": "randomized_improvement",
+      "source": "Repository example",
+      "path": "examples/randomized_improvement.json",
+      "reference_kind": "optimal",
+      "reference_value": 3.0,
+      "n": 12,
+      "m": 15,
+      "density": 0.2222222222,
+      "source_url": null,
+      "sha256": null,
+      "requested_density": null,
+      "data_seed": null
+    },
+    {
+      "case": "scpe1",
+      "source": "OR-Library original",
+      "path": "data/benchmarks/scpe1.txt",
+      "reference_kind": "optimal",
+      "reference_value": 5.0,
+      "n": 50,
+      "m": 500,
+      "density": 0.19656,
+      "source_url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/scpe1.txt",
+      "sha256": "c04388428fd4050661d9a14e2beb50bc3fc203856a0cab2a782c3ea751da6246",
+      "requested_density": null,
+      "data_seed": null
+    },
+    {
+      "case": "scpclr10",
+      "source": "OR-Library original",
+      "path": "data/benchmarks/scpclr10.txt",
+      "reference_kind": "best_known",
+      "reference_value": 25.0,
+      "n": 511,
+      "m": 210,
+      "density": 0.1232876712,
+      "source_url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/scpclr10.txt",
+      "sha256": "7ae9fa82a59ca6d411cf179ef3541183c4c18c03bac0a18fb81814536563a441",
+      "requested_density": null,
+      "data_seed": null
+    },
+    {
+      "case": "scpcyc06",
+      "source": "OR-Library original",
+      "path": "data/benchmarks/scpcyc06.txt",
+      "reference_kind": "best_known",
+      "reference_value": 60.0,
+      "n": 240,
+      "m": 192,
+      "density": 0.0208333333,
+      "source_url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/scpcyc06.txt",
+      "sha256": "d92472193b3eb69ce675941da0a4a6a4c5a7d31f6d2b4e1ff7815d4d298011d5",
+      "requested_density": null,
+      "data_seed": null
+    },
+    {
+      "case": "synthetic-p0.05-seed11",
+      "source": "Synthetic generator",
+      "path": null,
+      "reference_kind": "unknown",
+      "reference_value": null,
+      "n": 200,
+      "m": 300,
+      "density": 0.0526333333,
+      "source_url": null,
+      "sha256": null,
+      "requested_density": 0.05,
+      "data_seed": 11.0
+    },
+    {
+      "case": "synthetic-p0.05-seed31",
+      "source": "Synthetic generator",
+      "path": null,
+      "reference_kind": "unknown",
+      "reference_value": null,
+      "n": 200,
+      "m": 300,
+      "density": 0.0516333333,
+      "source_url": null,
+      "sha256": null,
+      "requested_density": 0.05,
+      "data_seed": 31.0
+    },
+    {
+      "case": "synthetic-p0.45-seed11",
+      "source": "Synthetic generator",
+      "path": null,
+      "reference_kind": "unknown",
+      "reference_value": null,
+      "n": 200,
+      "m": 300,
+      "density": 0.45465,
+      "source_url": null,
+      "sha256": null,
+      "requested_density": 0.45,
+      "data_seed": 11.0
+    },
+    {
+      "case": "synthetic-p0.45-seed31",
+      "source": "Synthetic generator",
+      "path": null,
+      "reference_kind": "unknown",
+      "reference_value": null,
+      "n": 200,
+      "m": 300,
+      "density": 0.4506666667,
+      "source_url": null,
+      "sha256": null,
+      "requested_density": 0.45,
+      "data_seed": 31.0
+    }
+  ],
+  "bb_cases": [
+    {
+      "family": "forced_anchors",
+      "n": 24,
+      "m": 66,
+      "seed": 0,
+      "optimum": 6,
+      "minimum_degree": 1,
+      "greedy_size": 7,
+      "root_bound": 2
+    },
+    {
+      "family": "forced_anchors",
+      "n": 24,
+      "m": 66,
+      "seed": 1,
+      "optimum": 6,
+      "minimum_degree": 1,
+      "greedy_size": 7,
+      "root_bound": 2
+    },
+    {
+      "family": "forced_anchors",
+      "n": 24,
+      "m": 66,
+      "seed": 2,
+      "optimum": 6,
+      "minimum_degree": 1,
+      "greedy_size": 7,
+      "root_bound": 2
+    },
+    {
+      "family": "forced_anchors",
+      "n": 40,
+      "m": 70,
+      "seed": 0,
+      "optimum": 10,
+      "minimum_degree": 1,
+      "greedy_size": 11,
+      "root_bound": 2
+    },
+    {
+      "family": "forced_anchors",
+      "n": 40,
+      "m": 70,
+      "seed": 1,
+      "optimum": 10,
+      "minimum_degree": 1,
+      "greedy_size": 11,
+      "root_bound": 2
+    },
+    {
+      "family": "forced_anchors",
+      "n": 40,
+      "m": 70,
+      "seed": 2,
+      "optimum": 10,
+      "minimum_degree": 1,
+      "greedy_size": 11,
+      "root_bound": 2
+    },
+    {
+      "family": "tight_root",
+      "n": 24,
+      "m": 66,
+      "seed": 0,
+      "optimum": 6,
+      "minimum_degree": 7,
+      "greedy_size": 6,
+      "root_bound": 6
+    },
+    {
+      "family": "tight_root",
+      "n": 24,
+      "m": 66,
+      "seed": 1,
+      "optimum": 6,
+      "minimum_degree": 5,
+      "greedy_size": 6,
+      "root_bound": 6
+    },
+    {
+      "family": "tight_root",
+      "n": 24,
+      "m": 66,
+      "seed": 2,
+      "optimum": 6,
+      "minimum_degree": 6,
+      "greedy_size": 6,
+      "root_bound": 6
+    },
+    {
+      "family": "tight_root",
+      "n": 40,
+      "m": 70,
+      "seed": 0,
+      "optimum": 10,
+      "minimum_degree": 3,
+      "greedy_size": 10,
+      "root_bound": 10
+    },
+    {
+      "family": "tight_root",
+      "n": 40,
+      "m": 70,
+      "seed": 1,
+      "optimum": 10,
+      "minimum_degree": 2,
+      "greedy_size": 10,
+      "root_bound": 10
+    },
+    {
+      "family": "tight_root",
+      "n": 40,
+      "m": 70,
+      "seed": 2,
+      "optimum": 10,
+      "minimum_degree": 2,
+      "greedy_size": 10,
+      "root_bound": 10
+    }
+  ],
+  "solver_sha256": {
+    "greedy.py": "2602c731456c2505825f63a710f2339b7674319babf3d9af396f4ea5cbda8815",
+    "heuristic.py": "249219006b1a506e4709871a71041a81e75a95f831608e66b928f2108855da94",
+    "branch_and_bound.py": "4f72a5d3d5fe8d46e873b3b99acb5c1e6e493abe5f8692531ce0eb5cff808cc1",
+    "binary_branch_and_bound.py": "fbe0ed90bb4eab31427a40ae5b0e88e680b3b4c560331cd3ffb879eb176ae31a"
+  }
+}

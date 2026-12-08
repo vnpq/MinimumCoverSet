@@ -1,0 +1,74 @@
+\subsection{Paired tests of solver trade-offs}
+\label{sec:tradeoff-pilots}
+
+The companion notebook reproduces these trials and exports the analysis figures.
+
+\textbf{Greedy and cleanup.} Each case had 20 trials per method.
+Randomized trials used seeds 0--19 and a restricted list of three
+candidates. We varied solver order and timed each solver call, including
+ranking and cleanup. Greedy with cleanup isolates the effect of removing
+redundant subsets (Table~\ref{tab:greedy-pilot}).
+
+\begin{reporttable}
+\caption{Greedy pilot. Each cell gives the median number of sets and
+the median runtime in milliseconds (in parentheses).}
+\label{tab:greedy-pilot}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Case & \(\opt\) & Greedy & Greedy + cleanup & Randomized (30 restarts)\\ \midrule
+Greedy trap & 2 & 3 (0.0018) & 2 (0.0044) & 2 (0.1391)\\
+Restart example & 3 & 4 (0.0078) & 4 (0.0109) & 3 (0.3855)\\
+E1 & 5 & 5 (0.639) & 5 (0.660) & 5 (29.301)\\
+CLR10 & --- & 32 (5.57) & 32 (5.73) & 29.5 (195.68)\\
+CYC6 & --- & 64 (1.78) & 62 (1.84) & 62 (79.95)\\
+\bottomrule
+\end{tabular}
+\end{reporttable}
+
+Cleanup accounts for the savings on the greedy trap and CYC6. On the
+restart example, one, five, and thirty restarts improve on Greedy with
+cleanup in 5, 18, and 20 of the 20 trials, respectively. On CLR10,
+thirty restarts return 28--30 sets and improve on cleanup in all 20
+trials. The CLR10 and CYC6 comparisons use observed cover sizes.
+Greedy with cleanup is a low-cost starting point. Restarts are useful
+when the reduction in cover size justifies the extra runtime.
+
+\textbf{Branching and time to proof.} We built two families with known
+optima. In the forced-target family, designated elements have just one
+covering set each, and those sets cover the universe. In the tight-bound
+family, candidate names favour a planted partition on ties. Greedy then
+reaches the Binary \BB{} root bound. Each row in Table~\ref{tab:bb-pilot}
+uses three generated instances, three insertion orders per instance,
+and five repeats per order, with a 250\,ms trial budget.
+
+\begin{reporttable}
+\caption{Branch-and-bound pilot. Times are medians over completed solver
+calls. The fractions count certified trials.}
+\label{tab:bb-pilot}
+\begin{tabular}{@{}lrrrcc@{}}
+\toprule
+Family & \(n\) & \(m\) & \(\opt\) & Element \BB{} (ms, proofs) & Binary \BB{} (ms, proofs)\\ \midrule
+Forced targets & 24 & 66 & 6 & 0.237, 45/45 & 37.418, 45/45\\
+Forced targets & 40 & 70 & 10 & 0.573, 45/45 & 32.881, 45/45\\
+Tight root bound & 24 & 66 & 6 & 9.698, 45/45 & 0.132, 45/45\\
+Tight root bound & 40 & 70 & 10 & 92.997, 30/45 & 0.195, 45/45\\
+\bottomrule
+\end{tabular}
+\end{reporttable}
+
+Element branching is fast when it can select mandatory sets directly.
+Binary \BB{} is fast when a cheap incumbent meets a tight bound.
+The 15 timeouts in the last row come from one generated instance.
+This pilot compares the implementations as a whole. Binary \BB{}
+also uses Greedy initialisation, suffix coverage checks, and a bound
+over the remaining candidates.
+
+\textbf{Candidate order.} Reordering the input with fixed names
+preserved the selected covers in these checks. The heuristics break
+gain ties by name, and both \BB{} solvers sort by size and name. On
+the tight-bound cases with \(n=40,\ m=70\), permuting names preserved
+the set memberships and removed Greedy's optimal starting cover.
+With the same 250\,ms budget, Element \BB{} certified 27/27 trials
+and Binary \BB{} certified 0/27. To isolate branching, a follow-up
+should hold tie-breaking, the initial cover, and the bound fixed
+and record explored nodes, pruning reasons, and time to proof.

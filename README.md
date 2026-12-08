@@ -153,6 +153,13 @@ candidate count independently and tests both Branch and Bound variants with
 a common time budget. Heuristic optimality gaps on this grid are available
 when at least one exact variant proves the optimum.
 
+[Notebook 04](notebooks/04_solver_tradeoffs.ipynb) isolates the effect of
+Greedy cleanup and random restarts. It also compares time to proof and
+candidate-order sensitivity for the two Branch and Bound solvers. It uses
+three bundled OR-Library originals and controlled synthetic cases. Run it
+with the same notebook extra on a POSIX kernel. It saves trial CSVs,
+provenance and PNG/PDF figures under `results/solver_tradeoffs/`.
+
 ### OR-Library experiments
 
 The original benchmark files are bundled. To run the OR-Library stages

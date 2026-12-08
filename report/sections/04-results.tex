@@ -76,14 +76,14 @@ validated heuristic covers and exact proofs.}
 \label{fig:orig}
 \end{reportfigure}
 
-Both heuristics return covers in every trial on the nine archived
-originals. Brute Force times out on all nine and DP reaches the state
-cap. Both \BB{} methods prove optimum 5 on each E case and time out
-on CLR and CYC (Figure~\ref{fig:orig}). Greedy also finds a five-set
-cover on E1--E5. On those five files, the median solver times are
-0.785\,ms for Greedy, 34.074\,ms for Randomized Greedy, 871.666\,ms for
-Binary \BB{}, and 8020.838\,ms for Element \BB{}. Binary \BB{}
-provides the quicker proof under this protocol.
+Both heuristics return feasible covers in every trial on the nine archived
+originals. Brute Force times out on all nine and DP reaches the state cap
+(Figure~\ref{fig:orig}). On E1--E5, both \BB{} methods certify the
+five-set optimum and both heuristics find five-set covers. On these five
+files, median per-instance solver times are 0.786\,ms for Greedy,
+34.074\,ms for Randomized Greedy, 876.015\,ms for Binary \BB{},
+and 8020.838\,ms for Element \BB{}. Greedy is fastest to a cover
+and Binary \BB{} certifies optimality faster than Element \BB{}.
 
 Greedy uses 32 and 30 sets on CLR10 and CLR11. The randomized medians
 are 30 and 28. On CYC6 and CYC7, the corresponding values are
@@ -92,3 +92,6 @@ bounds drops from 29.22\% to 20.87\% on CLR and from 7.15\% to 4.44\%
 on CYC. The exact optima remain unknown.
 
 \input{sections/04b-extension}
+\clearpage
+\input{sections/04c-tradeoffs}
+\clearpage
