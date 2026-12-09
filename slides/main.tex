@@ -110,7 +110,7 @@
     \begin{block}{Six methods}
       \small
       \textbf{Exact methods}\\
-      Element Branch and Bound, Binary Branch and Bound, Brute Force and Bitmask Dynamic Programming.
+      Brute Force, Bitmask Dynamic Programming, Element Branch and Bound and Binary Branch and Bound.
       \par\smallskip
       \textbf{Heuristics}\\
       Greedy and Randomized Greedy.
@@ -128,6 +128,65 @@
       \]
     \end{exampleblock}
   \end{columns}
+\end{frame}
+
+\begin{frame}{Brute Force}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.51\textwidth}
+    \begin{block}{Search by cover size}
+      \small
+      \begin{enumerate}
+        \item Try each single candidate set.
+        \item If none covers \(U\), try every pair, then every triple, and continue by size.
+        \item Return the first combination whose union covers \(U\).
+      \end{enumerate}
+    \end{block}
+    \column{0.45\textwidth}
+    \begin{exampleblock}{Testing the pairs}
+      \small
+      In the same example, every single set leaves targets uncovered.
+      \begin{itemize}
+        \item \(S_1,S_2\) miss target 5.
+        \item \(S_1,S_3\) miss target 4.
+        \item \(S_2,S_3\) cover all six targets.
+      \end{itemize}
+      The minimum cover therefore uses two sets.
+    \end{exampleblock}
+  \end{columns}
+  \vfill
+  \small The search can examine up to \(2^m-1\) nonempty combinations.
+\end{frame}
+
+\begin{frame}{Bitmask Dynamic Programming}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.53\textwidth}
+    \begin{block}{Keep the cheapest way to reach each mask}
+      \small
+      Start with the empty mask at cost zero. For each candidate mask \(s\), copy the current states before updating them.
+      \[
+        D_{\mathrm{new}}(M\lor s)
+        \gets \min\bigl(D_{\mathrm{new}}(M\lor s),D(M)+1\bigr).
+      \]
+      Carry forward \(D(M)\) to allow skipping the set. Return the selection stored for the full mask.
+    \end{block}
+    \column{0.43\textwidth}
+    \begin{exampleblock}{Three targets, two sets}
+      \small
+      Let the bits, from left to right, represent \(c,b,a\).
+      \[
+        \begin{array}{ccl}
+          \text{Mask} & \text{Cost} & \text{Selection} \\
+          000 & 0 & \emptyset \\
+          011 & 1 & \{S_1\} \\
+          110 & 1 & \{S_2\} \\
+          111 & 2 & \{S_1,S_2\}
+        \end{array}
+      \]
+      Here \(S_1=\{a,b\}\) and \(S_2=\{b,c\}\).
+    \end{exampleblock}
+  \end{columns}
+  \vfill
+  \small Up to \(2^n\) masks can be reached.
 \end{frame}
 
 \begin{frame}{Element Branch and Bound}
@@ -207,100 +266,42 @@
   \end{block}
 \end{frame}
 
-\begin{frame}{Brute Force}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.51\textwidth}
-    \begin{block}{Search by cover size}
-      \small
-      \begin{enumerate}
-        \item Try each single candidate set.
-        \item If none covers \(U\), try every pair, then every triple, and continue by size.
-        \item Return the first combination whose union covers \(U\).
-      \end{enumerate}
-    \end{block}
-    \column{0.45\textwidth}
-    \begin{exampleblock}{Testing the pairs}
-      \small
-      In the same example, every single set leaves targets uncovered.
-      \begin{itemize}
-        \item \(S_1,S_2\) miss target 5.
-        \item \(S_1,S_3\) miss target 4.
-        \item \(S_2,S_3\) cover all six targets.
-      \end{itemize}
-      The minimum cover therefore uses two sets.
-    \end{exampleblock}
+\begin{frame}{Synthetic test: Small-exact instances}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.69\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=6.2cm,keepaspectratio,trim=0 0 0 43bp,clip]{figure/small-exact.png}
+    \column{0.28\textwidth}
+    \metricbox{27/27}{Instances with exact solver agreement}
+    \smallskip
+    \metricbox{25/27}{Greedy runs at the optimum}
+    \smallskip
+    \metricbox{540/540}{Randomized Greedy trials at the optimum}
   \end{columns}
-  \vfill
-  \small The search can examine up to \(2^m-1\) nonempty combinations.
 \end{frame}
 
-\begin{frame}{Bitmask Dynamic Programming}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.53\textwidth}
-    \begin{block}{Keep the cheapest way to reach each mask}
-      \small
-      Start with the empty mask at cost zero. For each candidate mask \(s\), copy the current states before updating them.
-      \[
-        D_{\mathrm{new}}(M\lor s)
-        \gets \min\bigl(D_{\mathrm{new}}(M\lor s),D(M)+1\bigr).
-      \]
-      Carry forward \(D(M)\) to allow skipping the set. Return the selection stored for the full mask.
-    \end{block}
-    \column{0.43\textwidth}
-    \begin{exampleblock}{Three targets, two sets}
-      \small
-      Let the bits, from left to right, represent \(c,b,a\).
-      \[
-        \begin{array}{ccl}
-          \text{Mask} & \text{Cost} & \text{Selection} \\
-          000 & 0 & \emptyset \\
-          011 & 1 & \{S_1\} \\
-          110 & 1 & \{S_2\} \\
-          111 & 2 & \{S_1,S_2\}
-        \end{array}
-      \]
-      Here \(S_1=\{a,b\}\) and \(S_2=\{b,c\}\).
-    \end{exampleblock}
+\begin{frame}{Synthetic test: Largest sparse instance}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.69\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,trim=0 0 0 40bp,clip]{figure/scalable.png}
+    \column{0.28\textwidth}
+    {\small\bfseries\textcolor{cyan}{Largest sparse case}}\par
+    {\scriptsize 300 elements, 600 sets\par Density 0.05\par}
+    \medskip
+    \metricbox{\(29 \to 27\)}{Median cover size (sets)}
+    \smallskip
+    \metricbox{\(6.9 \to 278.1\)}{Median runtime (ms)}
+    \smallskip
+    {\scriptsize Greedy $\to$ Randomized Greedy. The exact optimum is unknown.}
   \end{columns}
-  \vfill
-  \small Up to \(2^n\) masks can be reached.
 \end{frame}
 
-\begin{frame}{Synthetic tests show the cost of restarts}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.32\textwidth}\metricbox{27/27}{Small instances with exact agreement}
-    \column{0.32\textwidth}\metricbox{25/27}{Small Greedy covers at the optimum}
-    \column{0.32\textwidth}\metricbox{540/540}{Small Randomized Greedy trials at the optimum}
-  \end{columns}
-  \vspace{0.45cm}
-  {\small\bfseries\textcolor{cyan}{LARGE SPARSE CASES}}\par
-  \vspace{0.1cm}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.49\textwidth}
-    \small At 300 elements, 600 sets and density 0.05, randomized restarts reduced the median cover from 29 to 27 sets.
-    \column{0.48\textwidth}
-    \small Median runtime rose from 6.9 to 278.1\,ms. Neither cover size has an exact reference in this cohort.
-  \end{columns}
-  \vfill
-  \centering\small Controlled generator with varying problem sizes, incidence densities and seeds.
-\end{frame}
-
-\begin{frame}{Greedy has the highest benchmark completion rate}
+\begin{frame}{OR-Library benchmark}
   \begin{columns}[c,onlytextwidth]
     \column{0.64\textwidth}
     \centering\small
-    {\setlength{\tabcolsep}{6pt}
-    \renewcommand{\arraystretch}{1.16}
-    \begin{tabular}{@{}lrrrr@{}}
-    \hline
-    Method & Feasible & Optimal & Timeout & Limit\\ \hline
-    Greedy             & 14 & 0 &  1 &  0\\
-    Randomized Greedy  & 33 & 0 & 12 &  0\\
-    Brute Force        &  0 & 0 & 15 &  0\\
-    Bitmask DP         &  0 & 0 &  1 & 14\\
-    Element B\&B       &  0 & 1 & 14 &  0\\
-    Binary B\&B        &  0 & 5 &  8 &  2\\ \hline
-    \end{tabular}}\par\medskip
+    \includegraphics[width=\linewidth,keepaspectratio]{figure/original-completion.png}\par
     {\scriptsize Counts are trials. Randomized Greedy uses three seeds per input.}
     \column{0.33\textwidth}
     \metricbox{15}{Original OR-Library inputs}
