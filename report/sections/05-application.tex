@@ -53,9 +53,10 @@ Randomized Greedy reaches the optimum in 4 of 10 runs in Lyon,
 The 75 serial trials use three repeats per deterministic solver,
 randomized seeds \(0,\ldots,9\), a 3\,s wall limit, and 100,000 DP
 states. Element \BB{} has the lowest median time among exact
-methods in all three cities (0.25, 0.23, and 0.75\,ms). Brute Force
-takes 160, 57, and 845\,ms, respectively. The archive includes the
-timing spread by method and city.
+methods in all three cities (0.39, 0.28, and 1.13\,ms). Brute Force
+takes 186, 67, and 1050\,ms, respectively. The README gives the command
+to reproduce the comparison and radius sweep. The measured trials and
+selected sites are archived in \code{results/cities\_7km/}.
 
 The minimum feasible radius equals the greatest distance from a
 target to its nearest site. It is 1.339\,km in Lyon, 2.558\,km in

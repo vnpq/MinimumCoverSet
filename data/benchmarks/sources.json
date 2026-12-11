@@ -74,6 +74,60 @@
       "rows": 672,
       "columns": 448,
       "all_costs_one": true
+    },
+    {
+      "file": "scpclr12.txt",
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/scpclr12.txt",
+      "sha256": "10f228f4419bdc4b2a698289b58509606a92c222ec2612234970e39e02fa528d",
+      "rows": 2047,
+      "columns": 495,
+      "all_costs_one": true,
+      "retrieved_on": "2026-12-11"
+    },
+    {
+      "file": "scpclr13.txt",
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/scpclr13.txt",
+      "sha256": "d46def0ee4e3d8e161051d5122ef597bfb855de48b4ead3d07c89d186b9b9402",
+      "rows": 4095,
+      "columns": 715,
+      "all_costs_one": true,
+      "retrieved_on": "2026-12-11"
+    },
+    {
+      "file": "scpcyc08.txt",
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/scpcyc08.txt",
+      "sha256": "89a8a298d01cb8a87597cc15b7498ed2e0066ca0a8bdb87a37f897488adda504",
+      "rows": 1792,
+      "columns": 1024,
+      "all_costs_one": true,
+      "retrieved_on": "2026-12-11"
+    },
+    {
+      "file": "scpcyc09.txt",
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/scpcyc09.txt",
+      "sha256": "7a1e374bcf61ab77bf3913738f0fcd01a4cf0d13912a3a6005bc9db85fc774b0",
+      "rows": 4608,
+      "columns": 2304,
+      "all_costs_one": true,
+      "retrieved_on": "2026-12-11"
+    },
+    {
+      "file": "scpcyc10.txt",
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/scpcyc10.txt",
+      "sha256": "0f53dc9cd09c16ee3e11e01313be0ea209b81832658770a1f2d35e267b5d46e7",
+      "rows": 11520,
+      "columns": 5120,
+      "all_costs_one": true,
+      "retrieved_on": "2026-12-11"
+    },
+    {
+      "file": "scpcyc11.txt",
+      "url": "https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/scpcyc11.txt",
+      "sha256": "77f9b41b62caa047b1d99dac1cb87f77c11ac0acd8bafb59a45fc0fe65ee80d4",
+      "rows": 28160,
+      "columns": 11264,
+      "all_costs_one": true,
+      "retrieved_on": "2026-12-11"
     }
   ]
 }

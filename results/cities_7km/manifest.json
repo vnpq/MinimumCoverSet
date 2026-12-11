@@ -1,0 +1,20 @@
+{
+  "description": "Metropolitan coverage at 7 km",
+  "instances": [
+    {
+      "name": "lyon",
+      "family": "metropolitan",
+      "path": "lyon.json"
+    },
+    {
+      "name": "grenoble",
+      "family": "metropolitan",
+      "path": "grenoble.json"
+    },
+    {
+      "name": "saint-etienne",
+      "family": "metropolitan",
+      "path": "saint-etienne.json"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 \section{Conclusion}
 \label{sec:conclusion}
-Greedy was the most reliable way to find a feasible cover under the
-four-second benchmark budget, finishing on 14 of the 15 original inputs.
+Greedy finishes on 15 of the 15 original inputs within the
+30\,s budget. Randomized Greedy completes 39 of 45 trials.
 Randomized restarts paid off on some of the larger sparse instances. At
 the largest synthetic size, they cut the median cover by two sets at a
 density parameter of 0.05. At 0.50 both heuristics had a median of five sets.
@@ -10,10 +10,9 @@ and budgeting restarts where a smaller cover has practical value.
 
 The exact methods had different strengths. Brute Force provided a
 simple reference on small instances, and bitmask DP was practical while
-the number of reachable masks stayed modest. Binary \BB{} certified
-all five E optima within the four-second budget. The CLR and CYC
-instances yielded no new certificates under that protocol. Existing
-CLR and CYC references are feasible upper bounds, so closeness to them
+the number of reachable masks stayed modest. Both \BB{} variants certify
+all five E optima in the 30\,s run. The run yields no CLR or CYC certificates.
+Existing CLR and CYC references are feasible upper bounds, so closeness to them
 alone cannot establish optimality. Counting visited and pruned nodes in
 a follow-up would help explain when each branching rule pays off.
 

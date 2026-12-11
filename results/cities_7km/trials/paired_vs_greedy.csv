@@ -1,0 +1,16 @@
+instance,family,algorithm,greedy_completed_runs,method_completed_runs,greedy_time_ms_median,method_time_ms_median,runtime_ratio_to_greedy,greedy_cardinality_median,method_cardinality_median,subsets_saved_vs_greedy
+lyon,metropolitan,randomized_greedy,3,10,0.04875,1.7590210000000002,36.08248205128206,8,8.0,0.0
+lyon,metropolitan,brute_force,3,3,0.04875,185.508625,3805.305128205128,8,7,1
+lyon,metropolitan,dynamic_programming,3,3,0.04875,10.165375,208.5205128205128,8,7,1
+lyon,metropolitan,branch_and_bound,3,3,0.04875,0.38775,7.953846153846153,8,7,1
+lyon,metropolitan,binary_branch_and_bound,3,3,0.04875,9.70325,199.04102564102564,8,7,1
+grenoble,metropolitan,randomized_greedy,3,10,0.045708,1.6501045,36.100999824975936,7,6.0,1.0
+grenoble,metropolitan,brute_force,3,3,0.045708,66.979458,1465.377133105802,7,6,1
+grenoble,metropolitan,dynamic_programming,3,3,0.045708,7.77525,170.1069834602258,7,6,1
+grenoble,metropolitan,branch_and_bound,3,3,0.045708,0.283375,6.199680581079899,7,6,1
+grenoble,metropolitan,binary_branch_and_bound,3,3,0.045708,1.230834,26.92819637700184,7,6,1
+saint-etienne,metropolitan,randomized_greedy,3,10,0.055375,2.0451040000000003,36.93190067720091,11,10.0,1.0
+saint-etienne,metropolitan,brute_force,3,3,0.055375,1049.6955,18956.126410835215,11,9,2
+saint-etienne,metropolitan,dynamic_programming,3,3,0.055375,42.030541,759.0165417607224,11,9,2
+saint-etienne,metropolitan,branch_and_bound,3,3,0.055375,1.127042,20.352902934537248,11,9,2
+saint-etienne,metropolitan,binary_branch_and_bound,3,3,0.055375,11.08225,200.13092550790068,11,9,2

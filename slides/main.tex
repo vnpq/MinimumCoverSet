@@ -150,18 +150,12 @@
 \end{frame}
 
 \begin{frame}{OR-Library benchmark}
-  \begin{columns}[c,onlytextwidth]
-    \column{0.64\textwidth}
-    \centering\small
-    \includegraphics[width=\linewidth,keepaspectratio]{figure/original-completion.png}\par
-    {\scriptsize Counts are trials. Randomized Greedy uses three seeds per input.}
-    \column{0.33\textwidth}
-    \metricbox{15}{Original OR-Library inputs}
-    \vspace{0.15cm}
-    \small 120 trials with 4\,s and 512\,MiB per trial. DP also has a 100,000-state cap.
-    \par\smallskip
-    Greedy finishes in 14 of 15 trials and Randomized Greedy in 33 of 45.
-  \end{columns}
+  \centering
+  \includegraphics[width=\linewidth,height=5.1cm,keepaspectratio]{figure/original-completion.png}\par
+  \smallskip
+  {\small \textbf{15 original inputs, 120 trials.} 30\,s and 512\,MiB per trial. DP has a 100,000-state cap.}\par
+  \smallskip
+  {\small Greedy finishes in \textbf{15/15} trials and Randomized Greedy in \textbf{39/45}.}
 \end{frame}
 
 \begin{frame}{Solver trade-offs}

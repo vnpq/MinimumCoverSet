@@ -1,7 +1,8 @@
 \section{Algorithms and correctness}
 \label{sec:methods}
 All six solvers accept a \code{SetCoverInstance} and return the selected
-subset names. Write \(R\) for the uncovered elements and
+subset names. The benchmark records both those names and their cardinality
+after independently validating the cover. Write \(R\) for the uncovered elements and
 \(g_{\max}=\max_j|S_j\cap R|\) for the best available gain.
 
 \subsection{Exhaustive search and bitmask dynamic programming}

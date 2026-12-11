@@ -59,7 +59,10 @@ class ComparisonTest(unittest.TestCase):
     def test_bundled_benchmark_provenance(self):
         directory = ROOT / "data" / "benchmarks"
         sources = json.loads((directory / "sources.json").read_text())
-        self.assertEqual(len(sources["files"]), 9)
+        full_manifest = json.loads(BENCHMARKS.with_name("benchmarks_15.json").read_text())
+        self.assertEqual(len(sources["files"]), 15)
+        self.assertCountEqual([item["file"] for item in sources["files"]],
+                              [Path(spec["path"]).name for spec in full_manifest["instances"]])
         for item in sources["files"]:
             path = directory / item["file"]
             instance = load_instance(path)

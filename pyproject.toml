@@ -14,6 +14,7 @@ dependencies = []
 min-cover-ui = "min_cover_set.web_app:main"
 
 [project.optional-dependencies]
+benchmark = ["psutil>=5.9"]
 notebook = [
     "matplotlib>=3.7",
     "pandas>=2.0",

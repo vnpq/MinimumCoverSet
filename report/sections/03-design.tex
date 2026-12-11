@@ -6,10 +6,16 @@ probability \(p\). The expected density is \(p+(1-p)/m\), and we record
 the realized density \(\sum_j |S_j|/(nm)\). All synthetic designs use
 instance seeds \(11,22,33\). The small grid admits an exhaustive oracle,
 the medium grid varies \(n\), \(m\), and \(p\) independently, and the large
-grid uses \(m=2n\) to measure heuristic scaling.
+grid uses \(m=2n\) to measure heuristic scaling without changing the
+candidate-to-target ratio. The density levels compare cases with few
+covering options against cases with more overlap. The three seeds per
+grid point show how much results vary across generated inputs.
 
 The archived benchmark run uses nine original unit-cost OR-Library files
-\cite{orlibrary,grossmanwool,uscp}. A separate run evaluates 15 original inputs. We also sample columns without replacement, reject
+\cite{orlibrary,grossmanwool,uscp}. A separate run evaluates all 15 inputs
+listed in the assignment with the same 30\,s wall limit and an additional
+memory cap (Section~\ref{sec:full-originals}). We also sample
+columns without replacement, reject
 draws that cover too few rows, and sample rows from their union. Each of
 these projections has its own exhaustive optimum. The archive records its
 original row and column identifiers and the source file hash.
@@ -37,8 +43,10 @@ randomized seeds \(0,\ldots,19\) to estimate variability. Medium and original
 runs use serial spawned workers, one deterministic run, and randomized
 seeds \(0,1,2\). The medium grid tests rapid completion with a 1\,s limit
 and skips Brute Force and DP. The original run allows 30\,s and caps DP
-at 100,000 states. Randomized Greedy uses 30 restarts and a three-candidate
-list throughout. Wall limits include startup and validation. Solver times
+at 100,000 states to bound the number of stored masks. The main cohorts use
+30 restarts and a three-candidate list so the effect of input structure can
+be compared at a fixed heuristic budget. The paired tests vary the restart
+count separately. Wall limits include startup and validation. Solver times
 exclude those stages as well as input parsing, generation, and oracle
 calculation. The archived runs used Python 3.10.20 on macOS arm64 with 11
 logical CPUs. Git recorded a dirty worktree, but the six core solver hashes

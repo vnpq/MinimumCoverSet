@@ -1,0 +1,161 @@
+{
+  "universe": [
+    "insee-42005",
+    "insee-42032",
+    "insee-42044",
+    "insee-42053",
+    "insee-42083",
+    "insee-42085",
+    "insee-42097",
+    "insee-42123",
+    "insee-42133",
+    "insee-42167",
+    "insee-42192",
+    "insee-42207",
+    "insee-42208",
+    "insee-42218",
+    "insee-42222",
+    "insee-42234",
+    "insee-42237",
+    "insee-42262",
+    "insee-42266",
+    "insee-42270",
+    "insee-42275",
+    "insee-42283",
+    "insee-42302",
+    "insee-42322"
+  ],
+  "subsets": {
+    "anfr-290496": [
+      "insee-42044",
+      "insee-42262",
+      "insee-42270"
+    ],
+    "anfr-450141": [
+      "insee-42222"
+    ],
+    "anfr-466081": [
+      "insee-42044",
+      "insee-42218"
+    ],
+    "anfr-481942": [
+      "insee-42032",
+      "insee-42207",
+      "insee-42208",
+      "insee-42234",
+      "insee-42237",
+      "insee-42275",
+      "insee-42302"
+    ],
+    "anfr-512306": [
+      "insee-42085",
+      "insee-42167"
+    ],
+    "anfr-547885": [
+      "insee-42053",
+      "insee-42083"
+    ],
+    "anfr-591292": [
+      "insee-42192",
+      "insee-42262",
+      "insee-42266"
+    ],
+    "anfr-664397": [
+      "insee-42085",
+      "insee-42322"
+    ],
+    "anfr-778397": [
+      "insee-42085",
+      "insee-42207",
+      "insee-42322"
+    ],
+    "anfr-785150": [
+      "insee-42032",
+      "insee-42053",
+      "insee-42123",
+      "insee-42207",
+      "insee-42208",
+      "insee-42283"
+    ],
+    "anfr-787019": [
+      "insee-42005",
+      "insee-42097",
+      "insee-42234",
+      "insee-42275"
+    ],
+    "anfr-1442599": [
+      "insee-42192",
+      "insee-42262",
+      "insee-42270"
+    ],
+    "anfr-1442641": [
+      "insee-42032",
+      "insee-42133",
+      "insee-42208",
+      "insee-42283",
+      "insee-42302"
+    ],
+    "anfr-1506088": [
+      "insee-42097",
+      "insee-42218",
+      "insee-42237",
+      "insee-42275",
+      "insee-42302"
+    ],
+    "anfr-2122805": [
+      "insee-42005",
+      "insee-42097"
+    ],
+    "anfr-2227468": [
+      "insee-42005",
+      "insee-42097",
+      "insee-42234",
+      "insee-42302"
+    ],
+    "anfr-2312420": [
+      "insee-42032",
+      "insee-42053",
+      "insee-42123",
+      "insee-42283"
+    ],
+    "anfr-2693617": [
+      "insee-42032",
+      "insee-42123",
+      "insee-42133",
+      "insee-42283"
+    ],
+    "anfr-2707960": [
+      "insee-42053",
+      "insee-42083",
+      "insee-42123"
+    ],
+    "anfr-2782197": [
+      "insee-42032",
+      "insee-42207",
+      "insee-42237",
+      "insee-42302"
+    ],
+    "anfr-2841523": [
+      "insee-42192",
+      "insee-42266"
+    ],
+    "anfr-2892839": [
+      "insee-42044",
+      "insee-42218",
+      "insee-42275"
+    ],
+    "anfr-2915883": [
+      "insee-42207",
+      "insee-42237",
+      "insee-42275",
+      "insee-42302"
+    ],
+    "anfr-3017469": [
+      "insee-42032",
+      "insee-42133",
+      "insee-42208",
+      "insee-42234",
+      "insee-42302"
+    ]
+  }
+}

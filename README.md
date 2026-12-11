@@ -180,8 +180,8 @@ python -m min_cover_set.benchmark_comparison full experiments/benchmarks.json --
   computes a fresh optimum for each projection; the full-file reference does not
   apply. Sampling provenance is embedded in `environment.json`; the CLI
   measurements are saved directly under `results/orlib_projected/`.
-- **Originals:** The notebook runs all six solvers on all nine unchanged
-  benchmarks. Without `--algorithms`, the CLI defaults to both Greedy variants
+- **Originals:** Notebook 02 and `benchmarks.json` reproduce the archived
+  nine-input cohort. Without `--algorithms`, the CLI defaults to both Greedy variants
   and both Branch and Bound variants. Each trial starts a separate
   process, sequentially, and has the same wall-clock deadline (including worker
   startup and validation). `time_ms` measures only completed solver calls.
@@ -195,10 +195,27 @@ python -m min_cover_set.benchmark_comparison full experiments/benchmarks.json --
 DP also stops at `--max-dp-states` (default 100,000 states). Use a new output
 directory for each CLI run.
 
+To reproduce the report's 15-input benchmark, install the memory monitor and
+run the same six solvers against `experiments/benchmarks_15.json`:
+
+```bash
+python -m pip install -e ".[benchmark]"
+python -m min_cover_set.benchmark_comparison full experiments/benchmarks_15.json \
+  --output results/orlib_15_30s_replay --timeout 30 --max-rss-mib 512 \
+  --max-dp-states 100000 --solver-seeds 0 1 2 --restarts 30 --repeats 1 \
+  --algorithms greedy randomized_greedy brute_force dynamic_programming branch_and_bound binary_branch_and_bound
+```
+
+The monitor samples worker resident memory every 20 ms while the solver runs.
+It stops trials whose sampled RSS exceeds 512 MiB. The saved run is under
+`results/orlib_15_30s/`. The timing, completion counts and cutoff statuses may
+vary by platform and hardware.
+
 ```bash
 python -m pip install -e ".[notebook]"
 python -m min_cover_set.benchmark_plots results/orlib_projected/runs.csv --output results/orlib_projected/plots
 python -m min_cover_set.benchmark_plots results/orlib_full/runs.csv --output results/orlib_full/plots
+python -m min_cover_set.benchmark_plots results/orlib_15_30s/runs.csv --output results/orlib_15_30s/plots
 ```
 
 The projection plot shows the median and interquartile range across instances
@@ -223,12 +240,23 @@ jupyter notebook notebooks/02_evaluate_results.ipynb
 jupyter notebook notebooks/03_real_world_application.ipynb
 ```
 
+Run the three real metropolitan cases and the radius sweep from the repository
+root after installing the project:
+
+```bash
+python experiments/benchmark_cities.py --output results/cities_7km_replay
+```
+
+The saved comparison is in `results/cities_7km/`. It uses the same geographic
+inputs and coverage rule as Coverage Lab. `radius.csv` records the radius sweep
+and each city's minimum feasible radius. The `trials/` directory contains the
+7 km measurements and selected sites.
+
 The optional extra installs Jupyter and its kernel as well as the plotting
 libraries. The core algorithms need only the Python standard library.
-For submission, include the result directories and matching generated-input
-directories printed by the notebooks for the runs cited in the report. Keep
-their locations relative to the repository root so the metadata links resolve.
-Git ignores `results/`, so include the result directories explicitly.
+The submission archive includes the PDF report, the saved result directories,
+and the matching inputs. Keep their locations relative to the repository root
+so the metadata links resolve.
 
 ## Greedy and randomized greedy
 

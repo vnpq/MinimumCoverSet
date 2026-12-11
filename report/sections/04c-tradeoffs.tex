@@ -33,6 +33,13 @@ trials. The CLR10 and CYC6 comparisons use observed cover sizes.
 Greedy with cleanup is a low-cost starting point. Restarts are useful
 when the reduction in cover size justifies the extra runtime.
 
+\begin{reportfigure}
+\includegraphics[width=\linewidth]{figures/greedy_runtime_quality.pdf}
+\caption{Runtime and cover reduction on three original OR-Library inputs.
+Points show medians and whiskers show the interquartile range.}
+\label{fig:greedy-pilot}
+\end{reportfigure}
+
 \textbf{Branching and time to proof.} We built two families with known
 optima. In the forced-target family, designated elements have just one
 covering set each, and those sets cover the universe. In the tight-bound
@@ -62,6 +69,13 @@ The 15 timeouts in the last row come from one generated instance.
 This pilot compares the implementations as a whole. Binary \BB{}
 also uses Greedy initialisation, suffix coverage checks, and a bound
 over the remaining candidates.
+
+\begin{reportfigure}
+\includegraphics[width=\linewidth]{figures/bb_time_to_proof.pdf}
+\caption{Time to certify optimality on the controlled synthetic cases.
+Timing summaries use completed trials. Proof counts use all trials.}
+\label{fig:bb-pilot}
+\end{reportfigure}
 
 \textbf{Candidate order.} Reordering the input with fixed names
 preserved the selected covers in these checks. The heuristics break

@@ -29,6 +29,7 @@ DEFAULT_FULL = ("greedy", "randomized_greedy", "branch_and_bound", "binary_branc
 ALL = ("greedy", "randomized_greedy", *EXACT)
 PROFILES = ((8, 12), (12, 16), (16, 20))
 PROJECTION_SEEDS = (11, 22, 33)
+MEMORY_SAMPLE_INTERVAL = 0.02
 
 
 def _new_output(path):
@@ -143,7 +144,27 @@ def _worker(connection, instance, algorithm, seed, restarts, max_dp_states):
             connection.send(("error", None, None, f"{type(exc).__name__}: {exc}"))
 
 
-def _bounded_run(instance, algorithm, *, seed, restarts, max_dp_states, timeout):
+def _wait_for_worker(receive, pid, deadline, max_rss_mib):
+    if max_rss_mib is None:
+        return receive.poll(max(0, deadline - time.monotonic())), False
+
+    import psutil
+
+    limit_bytes = max_rss_mib * 1024**2
+    try:
+        process = psutil.Process(pid)
+        while (remaining := deadline - time.monotonic()) > 0:
+            if process.memory_info().rss > limit_bytes:
+                return False, True
+            if receive.poll(min(remaining, MEMORY_SAMPLE_INTERVAL)):
+                return True, False
+    except psutil.NoSuchProcess:
+        return receive.poll(max(0, deadline - time.monotonic())), False
+    return False, False
+
+
+def _bounded_run(instance, algorithm, *, seed, restarts, max_dp_states, timeout,
+                 max_rss_mib=None):
     ctx = multiprocessing.get_context("spawn")
     receive, send = ctx.Pipe(duplex=False)
     worker = ctx.Process(target=_worker,
@@ -152,7 +173,10 @@ def _bounded_run(instance, algorithm, *, seed, restarts, max_dp_states, timeout)
     try:
         worker.start()
         send.close()
-        if not receive.poll(max(0, timeout - (time.monotonic() - started))):
+        ready, memory_limit = _wait_for_worker(receive, worker.pid, started + timeout, max_rss_mib)
+        if memory_limit:
+            result = ("resource_limit", None, None, f"worker RSS exceeded {max_rss_mib} MiB")
+        elif not ready:
             result = ("timeout", None, None, "")
         else:
             try:
@@ -223,13 +247,13 @@ def _paired_vs_greedy(rows):
 
 
 def run_full(manifest, output, *, algorithms=DEFAULT_FULL, timeout=30, repeats=1,
-             seeds=(0, 1, 2), restarts=30, max_dp_states=100_000):
+             seeds=(0, 1, 2), restarts=30, max_dp_states=100_000, max_rss_mib=None):
     """Run each original-file trial in an isolated child; never run a hidden oracle."""
     manifest = Path(manifest)
     return _run_bounded(
         manifest, output, _source_entries(manifest), algorithms=algorithms,
         timeout=timeout, repeats=repeats, seeds=seeds, restarts=restarts,
-        max_dp_states=max_dp_states,
+        max_dp_states=max_dp_states, max_rss_mib=max_rss_mib,
     )
 
 
@@ -246,7 +270,7 @@ def run_bounded(manifest, output, *, algorithms=DEFAULT_FULL, timeout=30, repeat
 
 
 def _run_bounded(manifest, output, entries, *, algorithms, timeout, repeats, seeds,
-                 restarts, max_dp_states, data_output=None):
+                 restarts, max_dp_states, data_output=None, max_rss_mib=None):
     algorithms, seeds = tuple(algorithms), tuple(seeds)
     if not algorithms or len(set(algorithms)) != len(algorithms) or set(algorithms) - set(ALL):
         raise ValueError("choose distinct supported algorithms")
@@ -257,6 +281,13 @@ def _run_bounded(manifest, output, entries, *, algorithms, timeout, repeats, see
                                    ("max_dp_states", max_dp_states, 1)):
         if type(value) is not int or value < minimum:
             raise ValueError(f"{label} must be an integer >= {minimum}")
+    if max_rss_mib is not None:
+        if type(max_rss_mib) is not int or max_rss_mib < 1:
+            raise ValueError("max_rss_mib must be a positive integer")
+        from importlib.util import find_spec
+
+        if find_spec("psutil") is None:
+            raise ValueError('install the memory monitor with pip install -e ".[benchmark]"')
     output = _new_output(output)
     inputs = _write_generated_inputs(data_output, entries)
     environment = {
@@ -269,6 +300,10 @@ def _run_bounded(manifest, output, entries, *, algorithms, timeout, repeats, see
         "timing": "Serial spawned workers. Deadline and wall_ms include worker startup and "
                   "validation; time_ms measures only a completed solver call. No warmups.",
     }
+    if max_rss_mib is not None:
+        environment["configuration"].update(
+            max_worker_rss_mib=max_rss_mib, memory_sample_interval_s=MEMORY_SAMPLE_INTERVAL,
+        )
     if inputs is not None:
         environment["generated_inputs"] = os.path.relpath(inputs, output)
     _write_json(output / "environment.json", environment)
@@ -296,7 +331,7 @@ def _run_bounded(manifest, output, entries, *, algorithms, timeout, repeats, see
                 else:
                     status, elapsed, selected, detail, wall = _bounded_run(
                         instance, algorithm, seed=seed, restarts=restarts,
-                        max_dp_states=max_dp_states, timeout=timeout)
+                        max_dp_states=max_dp_states, timeout=timeout, max_rss_mib=max_rss_mib)
                 cardinality = len(selected) if selected is not None else None
                 if cardinality is not None and reference["kind"] == "optimal" and (
                     cardinality < reference["value"]
@@ -349,6 +384,7 @@ def main():
     full.add_argument("--algorithms", nargs="+", choices=ALL, default=DEFAULT_FULL)
     full.add_argument("--timeout", type=float, default=30, help="wall seconds per trial")
     full.add_argument("--max-dp-states", type=int, default=100_000)
+    full.add_argument("--max-rss-mib", type=int, help="sampled resident memory ceiling per worker")
     args = parser.parse_args()
     kwargs = {"seeds": args.solver_seeds, "restarts": args.restarts, "repeats": args.repeats}
     try:
@@ -357,7 +393,7 @@ def main():
                             data_output=args.data_output, **kwargs)
         else:
             run_full(args.manifest, args.output, algorithms=args.algorithms, timeout=args.timeout,
-                     max_dp_states=args.max_dp_states, **kwargs)
+                     max_dp_states=args.max_dp_states, max_rss_mib=args.max_rss_mib, **kwargs)
     except (OSError, TypeError, ValueError) as exc:
         parser.error(str(exc))
     print(f"Results: {args.output}")

@@ -1,0 +1,210 @@
+{
+  "python": "3.10.20 | packaged by conda-forge | (main, Jun 11 2026, 03:28:47) [Clang 19.1.7 ]",
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "python_hash_seed": "random",
+  "cpu": "arm",
+  "logical_cpus": 11,
+  "git_head": "92f5209a9ae395175341bc7dc3f87d833434d9d6",
+  "git_dirty": true,
+  "source_sha256": {
+    "src/data_generator.py": "9fcc46fed703603ace4f43f8004be880266b66f9fdf99cc50124c38dd170f164",
+    "src/min_cover_set/__init__.py": "66bc2eec9afa2f4654febf91a586c27a9f62872122fdd71a64308ab7735da5b8",
+    "src/min_cover_set/benchmark.py": "6ed9b94ef63e7e22db382bac21d3d3c2576b286875ad19e953c16e947af56822",
+    "src/min_cover_set/benchmark_comparison.py": "2641a082a48d1b6d308109ccfde1c3a01839c823a4752435c7431638021b6468",
+    "src/min_cover_set/benchmark_plots.py": "3fb616ddb1afd434f269c1d07b7e4e22f082f77dd4d2b8dd27504ce878a396f0",
+    "src/min_cover_set/binary_branch_and_bound.py": "fbe0ed90bb4eab31427a40ae5b0e88e680b3b4c560331cd3ffb879eb176ae31a",
+    "src/min_cover_set/branch_and_bound.py": "4f72a5d3d5fe8d46e873b3b99acb5c1e6e493abe5f8692531ce0eb5cff808cc1",
+    "src/min_cover_set/brute_force.py": "0841acc7bec226f6b294af2f58e8cee790e333d64ced0457b435528d382934df",
+    "src/min_cover_set/dynamic_programming.py": "cb1c809fffec6a2d6dcdf22ccf8dd8eccc0f0c50ab7dff7a73a22aafef66ac6c",
+    "src/min_cover_set/greedy.py": "2602c731456c2505825f63a710f2339b7674319babf3d9af396f4ea5cbda8815",
+    "src/min_cover_set/heuristic.py": "249219006b1a506e4709871a71041a81e75a95f831608e66b928f2108855da94",
+    "src/min_cover_set/io.py": "c89e236c011075b51f9e406d442e07ec7708999fc4788543c19109641522ad5d",
+    "src/min_cover_set/min_cover_set.py": "5043bf89838293fc73fe5ff55d43a6b76c1dfd12ed0bf4fb9142b5adec3de2cc",
+    "src/min_cover_set/model.py": "c5b815c1fe3901422fd110a7cc1b79d48988b1e66b7c4e010db76dbb07aa875d",
+    "src/min_cover_set/validation.py": "8cd87653cc116764a24e531db664cd888712be74f653e7e17b24e93bf3481569",
+    "src/min_cover_set/web_app.py": "b8bf8f0ca692edfc6915f2605e88968954d953d5ee623240282938b62b334d22",
+    "src/min_cover_set/web_solvers.py": "fadf9bfdb91aff35baa0d6f779f6b3e442cc940048203effbf0c842ea7a10ffa"
+  },
+  "started_utc": "2026-12-11T16:25:42.538032+00:00",
+  "manifest_sha256": "95aa8179af2674a8d00f3ffcbf78eaa0705cb5c5762ed302ae951e3299a70f96",
+  "manifest": {
+    "description": "The 15 original unit-cost E, CLR and CYC cases listed in the assignment.",
+    "instances": [
+      {
+        "name": "E1",
+        "family": "E",
+        "path": "../data/benchmarks/scpe1.txt",
+        "reference": {
+          "kind": "optimal",
+          "value": 5,
+          "source": "Nan Li (2017), Algorithms for NP-hard Optimization Problems and Cluster Analysis, Table 1.4, p. 19 (PDF p. 31), Optimal column: https://cis.temple.edu/~latecki/Dissertations/DissertationNanLi.pdf"
+        }
+      },
+      {
+        "name": "E2",
+        "family": "E",
+        "path": "../data/benchmarks/scpe2.txt",
+        "reference": {
+          "kind": "optimal",
+          "value": 5,
+          "source": "Nan Li (2017), Algorithms for NP-hard Optimization Problems and Cluster Analysis, Table 1.4, p. 19 (PDF p. 31), Optimal column: https://cis.temple.edu/~latecki/Dissertations/DissertationNanLi.pdf"
+        }
+      },
+      {
+        "name": "E3",
+        "family": "E",
+        "path": "../data/benchmarks/scpe3.txt",
+        "reference": {
+          "kind": "optimal",
+          "value": 5,
+          "source": "Nan Li (2017), Algorithms for NP-hard Optimization Problems and Cluster Analysis, Table 1.4, p. 19 (PDF p. 31), Optimal column: https://cis.temple.edu/~latecki/Dissertations/DissertationNanLi.pdf"
+        }
+      },
+      {
+        "name": "E4",
+        "family": "E",
+        "path": "../data/benchmarks/scpe4.txt",
+        "reference": {
+          "kind": "optimal",
+          "value": 5,
+          "source": "Nan Li (2017), Algorithms for NP-hard Optimization Problems and Cluster Analysis, Table 1.4, p. 19 (PDF p. 31), Optimal column: https://cis.temple.edu/~latecki/Dissertations/DissertationNanLi.pdf"
+        }
+      },
+      {
+        "name": "E5",
+        "family": "E",
+        "path": "../data/benchmarks/scpe5.txt",
+        "reference": {
+          "kind": "optimal",
+          "value": 5,
+          "source": "Nan Li (2017), Algorithms for NP-hard Optimization Problems and Cluster Analysis, Table 1.4, p. 19 (PDF p. 31), Optimal column: https://cis.temple.edu/~latecki/Dissertations/DissertationNanLi.pdf"
+        }
+      },
+      {
+        "name": "CLR10",
+        "family": "CLR",
+        "path": "../data/benchmarks/scpclr10.txt",
+        "reference": {
+          "kind": "best_known",
+          "value": 25,
+          "source": "Zahra Naji-Azimi (2010), Algorithms for Combinatorial Optimization Problems, Table 1.5, p. 17 (PDF p. 30), published EM/GRASP/Meta-RaPS values; historical best-known upper bound, not a claim of current optimality: https://amsdottorato.unibo.it/id/eprint/2695/1/Naji_Azimi_Zahra_Tesi.pdf"
+        }
+      },
+      {
+        "name": "CLR11",
+        "family": "CLR",
+        "path": "../data/benchmarks/scpclr11.txt",
+        "reference": {
+          "kind": "best_known",
+          "value": 23,
+          "source": "Zahra Naji-Azimi (2010), Algorithms for Combinatorial Optimization Problems, Table 1.5, p. 17 (PDF p. 30), published EM/GRASP/Meta-RaPS values; historical best-known upper bound, not a claim of current optimality: https://amsdottorato.unibo.it/id/eprint/2695/1/Naji_Azimi_Zahra_Tesi.pdf"
+        }
+      },
+      {
+        "name": "CYC6",
+        "family": "CYC",
+        "path": "../data/benchmarks/scpcyc06.txt",
+        "reference": {
+          "kind": "best_known",
+          "value": 60,
+          "source": "Zahra Naji-Azimi (2010), Algorithms for Combinatorial Optimization Problems, Table 1.5, p. 17 (PDF p. 30), published EM/GRASP/Meta-RaPS values; historical best-known upper bound, not a claim of current optimality: https://amsdottorato.unibo.it/id/eprint/2695/1/Naji_Azimi_Zahra_Tesi.pdf"
+        }
+      },
+      {
+        "name": "CYC7",
+        "family": "CYC",
+        "path": "../data/benchmarks/scpcyc07.txt",
+        "reference": {
+          "kind": "best_known",
+          "value": 144,
+          "source": "Zahra Naji-Azimi (2010), Algorithms for Combinatorial Optimization Problems, Table 1.5, p. 17 (PDF p. 30), published EM/GRASP/Meta-RaPS values; historical best-known upper bound, not a claim of current optimality: https://amsdottorato.unibo.it/id/eprint/2695/1/Naji_Azimi_Zahra_Tesi.pdf"
+        }
+      },
+      {
+        "name": "CLR12",
+        "family": "CLR",
+        "path": "../data/benchmarks/scpclr12.txt",
+        "reference": {
+          "kind": "best_known",
+          "value": 23,
+          "source": "Zahra Naji-Azimi (2010), Algorithms for Combinatorial Optimization Problems, Table 1.5, p. 17 (PDF p. 30), published EM/GRASP/Meta-RaPS values; historical best-known upper bound, not a claim of current optimality: https://amsdottorato.unibo.it/id/eprint/2695/1/Naji_Azimi_Zahra_Tesi.pdf"
+        }
+      },
+      {
+        "name": "CLR13",
+        "family": "CLR",
+        "path": "../data/benchmarks/scpclr13.txt",
+        "reference": {
+          "kind": "best_known",
+          "value": 23,
+          "source": "Zahra Naji-Azimi (2010), Algorithms for Combinatorial Optimization Problems, Table 1.5, p. 17 (PDF p. 30), published EM/GRASP/Meta-RaPS values; historical best-known upper bound, not a claim of current optimality: https://amsdottorato.unibo.it/id/eprint/2695/1/Naji_Azimi_Zahra_Tesi.pdf"
+        }
+      },
+      {
+        "name": "CYC8",
+        "family": "CYC",
+        "path": "../data/benchmarks/scpcyc08.txt",
+        "reference": {
+          "kind": "best_known",
+          "value": 344,
+          "source": "Zahra Naji-Azimi (2010), Algorithms for Combinatorial Optimization Problems, Table 1.5, p. 17 (PDF p. 30), published EM/GRASP/Meta-RaPS values; historical best-known upper bound, not a claim of current optimality: https://amsdottorato.unibo.it/id/eprint/2695/1/Naji_Azimi_Zahra_Tesi.pdf"
+        }
+      },
+      {
+        "name": "CYC9",
+        "family": "CYC",
+        "path": "../data/benchmarks/scpcyc09.txt",
+        "reference": {
+          "kind": "best_known",
+          "value": 793,
+          "source": "Zahra Naji-Azimi (2010), Algorithms for Combinatorial Optimization Problems, Table 1.5, p. 17 (PDF p. 30), published EM/GRASP/Meta-RaPS values; historical best-known upper bound, not a claim of current optimality: https://amsdottorato.unibo.it/id/eprint/2695/1/Naji_Azimi_Zahra_Tesi.pdf"
+        }
+      },
+      {
+        "name": "CYC10",
+        "family": "CYC",
+        "path": "../data/benchmarks/scpcyc10.txt",
+        "reference": {
+          "kind": "best_known",
+          "value": 1826,
+          "source": "Zahra Naji-Azimi (2010), Algorithms for Combinatorial Optimization Problems, Table 1.5, p. 17 (PDF p. 30), published EM/GRASP/Meta-RaPS values; historical best-known upper bound, not a claim of current optimality: https://amsdottorato.unibo.it/id/eprint/2695/1/Naji_Azimi_Zahra_Tesi.pdf"
+        }
+      },
+      {
+        "name": "CYC11",
+        "family": "CYC",
+        "path": "../data/benchmarks/scpcyc11.txt",
+        "reference": {
+          "kind": "best_known",
+          "value": 4140,
+          "source": "Zahra Naji-Azimi (2010), Algorithms for Combinatorial Optimization Problems, Table 1.5, p. 17 (PDF p. 30), published EM/GRASP/Meta-RaPS values; historical best-known upper bound, not a claim of current optimality: https://amsdottorato.unibo.it/id/eprint/2695/1/Naji_Azimi_Zahra_Tesi.pdf"
+        }
+      }
+    ]
+  },
+  "configuration": {
+    "algorithms": [
+      "greedy",
+      "randomized_greedy",
+      "brute_force",
+      "dynamic_programming",
+      "branch_and_bound",
+      "binary_branch_and_bound"
+    ],
+    "timeout_s": 30.0,
+    "repeats": 1,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "restarts": 30,
+    "rcl_size": 3,
+    "max_dp_states": 100000,
+    "schedule_seed": 0,
+    "max_worker_rss_mib": 512,
+    "memory_sample_interval_s": 0.02
+  },
+  "timing": "Serial spawned workers. Deadline and wall_ms include worker startup and validation; time_ms measures only a completed solver call. No warmups.",
+  "finished_utc": "2026-12-11T16:48:01.956392+00:00"
+}
