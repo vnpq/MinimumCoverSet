@@ -164,6 +164,27 @@
   \end{columns}
 \end{frame}
 
+\begin{frame}{Solver trade-offs}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.49\textwidth}
+    {\bfseries\textcolor{cyan}{Greedy on OR-Library}}\par\smallskip
+    \includegraphics[width=\linewidth,trim=0 0 0 24bp,clip]{../results/solver_tradeoffs/figures/greedy_runtime_quality.pdf}
+    \small
+    \begin{itemize}
+      \item \textbf{CLR10} 30 restarts cut the median cover from 32 to 29.5 sets and raise median time from 5.6 to 196\,ms.
+      \item \textbf{CYC6} Cleanup alone cuts the cover from 64 to 62 sets, matching the randomized median.
+    \end{itemize}
+    \column{0.49\textwidth}
+    {\bfseries\textcolor{cyan}{Branch and Bound on synthetic inputs}}\par\smallskip
+    \includegraphics[width=\linewidth,trim=0 0 0 24bp,clip]{../results/solver_tradeoffs/figures/bb_time_to_proof.pdf}
+    \small
+    \begin{itemize}
+      \item \textbf{Forced targets} Element B\&B is faster when it can select mandatory sets directly.
+      \item \textbf{Tight root bound} Binary B\&B is faster when its Greedy cover meets the bound.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
 \begin{frame}{Optimal site selections at 7 km}
   \centering
   \includegraphics[width=0.78\textwidth,height=4.10cm,keepaspectratio]{figure/city_maps.pdf}\par
