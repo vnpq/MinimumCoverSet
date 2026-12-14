@@ -11,18 +11,18 @@ candidate-to-target ratio. The density levels compare cases with few
 covering options against cases with more overlap. The three seeds per
 grid point show how much results vary across generated inputs.
 
-The archived benchmark run uses nine original unit-cost OR-Library files
-\cite{orlibrary,grossmanwool,uscp}. A separate run evaluates all 15 inputs
-listed in the assignment with the same 30\,s wall limit and an additional
-memory cap (Section~\ref{sec:full-originals}). We also sample
-columns without replacement, reject
-draws that cover too few rows, and sample rows from their union. Each of
-these projections has its own exhaustive optimum. The archive records its
-original row and column identifiers and the source file hash.
+The original benchmark evaluates all 15 unit-cost OR-Library inputs listed
+in the assignment \cite{orlibrary,grossmanwool,uscp}, with a 30\,s wall limit
+and a memory cap (Section~\ref{sec:full-originals}). The projections use
+the nine original files from the archived evaluation. We sample columns
+without replacement, reject draws that cover too few rows, and sample
+rows from their union. Each projection has its own exhaustive optimum.
+The archive records its original row and column identifiers and the source
+file hash.
 
 \begin{reporttable}
 \centering\small
-\caption{Design of the archived synthetic and benchmark cohorts.}
+\caption{Design of the synthetic and OR-Library cohorts.}
 \label{tab:design}
 \begin{tabular}{@{}p{0.20\linewidth}p{0.54\linewidth}r@{}}
 \toprule
@@ -31,7 +31,7 @@ Small synthetic & \((n,m)\in\{(6,8),(10,14),(14,18)\}\), \(p\in\{.10,.30,.70\}\)
 Medium synthetic & \(n\in\{20,32\}\), \(m\in\{32,48\}\), \(p\in\{.08,.20,.45\}\) & 36\\
 Scalable synthetic & \(n\in\{20,100,300\}\), \(m=2n\), \(p\in\{.05,.15,.50\}\) & 27\\
 Projections & 9 sources \(\times\) 3 sizes \(\{(8,12),(12,16),(16,20)\}\) \(\times\) 3 projection seeds & 81\\
-Originals & 5 E, 2 CLR, and 2 CYC original unit-cost inputs & 9\\
+Originals & E1--E5, CLR10--CLR13, and CYC6--CYC11 & 15\\
 \bottomrule
 \end{tabular}
 \end{reporttable}
@@ -42,8 +42,8 @@ method, three deterministic repeats to reduce timer noise, and twenty
 randomized seeds \(0,\ldots,19\) to estimate variability. Medium and original
 runs use serial spawned workers, one deterministic run, and randomized
 seeds \(0,1,2\). The medium grid tests rapid completion with a 1\,s limit
-and skips Brute Force and DP. The original run allows 30\,s and caps DP
-at 100,000 states to bound the number of stored masks. The main cohorts use
+and skips Brute Force and DP. The 15-input run caps DP at 100,000 states
+to bound the number of stored masks. The main cohorts use
 30 restarts and a three-candidate list so the effect of input structure can
 be compared at a fixed heuristic budget. The paired tests vary the restart
 count separately. Wall limits include startup and validation. Solver times

@@ -12,32 +12,6 @@ and plots are in \code{results/orlib\_15\_30s/}.
 
 \begin{reporttable}
 \centering\small
-\caption{The six additional OR-Library inputs. Historical upper bounds are from
-Naji-Azimi \cite{azimi2010}. Randomized results are in seed order.
-T denotes a timeout and L denotes a resource-limit stop.}
-\label{tab:extension}
-\begin{tabular}{@{}lrrrrl@{}}
-\toprule
-Input & \(n\) & \(m\) & Bound & Greedy & Randomized\\ \midrule
-CLR12 & 2047 & 495 & 23 & 31 & 29, 29, 29\\
-CLR13 & 4095 & 715 & 23 & 33 & 31, 31, 32\\
-CYC8 & 1792 & 1024 & 344 & 385 & 380, 380, 379\\
-CYC9 & 4608 & 2304 & 793 & 893 & 889, 889, 889\\
-CYC10 & 11520 & 5120 & 1826 & 2107 & T, T, T\\
-CYC11 & 28160 & 11264 & 4140 & 4693 & T, T, T\\
-\bottomrule
-\end{tabular}
-\end{reporttable}
-
-On the six additional inputs, 18 of 48 trials return a cover, 22 time out,
-and 8 reach a resource limit. On CYC8, randomization reduces the median
-cover from 385 to 380 sets and increases median solver time from 0.08 to
-3.37\,s. All three randomized seeds also return valid covers on CLR13 and
-CYC9. Randomized Greedy times out on CYC10 and CYC11, where Binary \BB{}
-hits the memory ceiling. The run certifies no CLR or CYC optimum.
-
-\begin{reporttable}
-\centering\small
 \caption{All 15 original inputs under the common 30\,s / 512\,MiB protocol.
 Counts are trials. Limit denotes a resource-limit stop.}
 \label{tab:common-budget}
@@ -56,6 +30,58 @@ All methods & 54 & 10 & 39 & 17\\
 \end{tabular}
 \end{reporttable}
 
-Both \BB{} variants certify all five E optima. The archived nine-input
-cohort also had a 30\,s deadline. Its environment and memory protocol
-differ from the 15-input run.
+\begin{reportfigure}
+\includegraphics[width=\linewidth]{figures/original-completion.png}
+\caption{Completion on the 15 original OR-Library inputs. Each cell gives
+completed over attempted trials. Completion includes validated heuristic
+covers and exact proofs.}
+\label{fig:orig}
+\end{reportfigure}
+
+Greedy completes all 15 trials and Randomized Greedy completes 39 of 45
+(Table~\ref{tab:common-budget}, Figure~\ref{fig:orig}). Brute Force
+times out on every input, and DP reaches the state cap on every input.
+Both \BB{} variants certify all five E optima. On CYC10 and CYC11,
+Randomized Greedy times out for all three seeds and Binary \BB{} hits
+the memory ceiling. Greedy returns covers on those two inputs in
+2.71 and 15.95\,s of solver time, respectively.
+
+\clearpage
+\begin{reporttable}
+\centering\small
+\caption{Cover sizes for the six additional OR-Library inputs. Historical upper
+bounds are from Naji-Azimi \cite{azimi2010}. Randomized results are in seed
+order. T denotes a timeout.}
+\label{tab:extension}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Input & \(n\) & \(m\) & Bound & Greedy & Randomized\\ \midrule
+CLR12 & 2047 & 495 & 23 & 31 & 29, 29, 29\\
+CLR13 & 4095 & 715 & 23 & 33 & 31, 31, 32\\
+CYC8 & 1792 & 1024 & 344 & 385 & 380, 380, 379\\
+CYC9 & 4608 & 2304 & 793 & 893 & 889, 889, 889\\
+CYC10 & 11520 & 5120 & 1826 & 2107 & T, T, T\\
+CYC11 & 28160 & 11264 & 4140 & 4693 & T, T, T\\
+\bottomrule
+\end{tabular}
+\end{reporttable}
+
+\begin{reportfigure}
+\includegraphics[width=\linewidth]{figures/original-tradeoff.png}
+\caption{Runtime and cover quality for completed OR-Library trials. Each
+point shows medians for one method and input. The left panel uses the
+published E optima, and the right panel uses historical CLR and CYC
+upper bounds.}
+\label{fig:orig-tradeoff}
+\end{reportfigure}
+
+Both heuristics match the published five-set optimum on E1--E5.
+The median of the five per-input median solver times is 0.77\,ms for Greedy,
+33.74\,ms for Randomized Greedy, 0.87\,s for Binary \BB{}, and
+7.90\,s for Element \BB{} (Figure~\ref{fig:orig-tradeoff}). On the eight
+CLR and CYC inputs where both heuristics finish, Randomized Greedy uses
+two to five fewer sets in the median and takes about 32 to 48 times as
+long. For example, on CYC8 the median cover drops from 385 to 380 sets
+while solver time rises from 75.5\,ms to 3.37\,s. All observed CLR and
+CYC covers exceed their historical upper bounds, and the run certifies
+no CLR or CYC optimum.

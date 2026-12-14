@@ -50,10 +50,12 @@
 \textbf{Abstract.}
 We compare six methods for unit-cost minimum set cover on synthetic
 instances, 15 original OR-Library inputs, and three wireless planning
-cases. Greedy usually returns a cover fastest. Randomized restarts can
-reduce its size, and branch and bound proves optima on instances where
-exhaustive search times out. In Lyon, Grenoble, and Saint-\'Etienne, the
-minimum covers at a 7\,km radius use 7, 6, and 9 sites, respectively.
+cases. Under the 30\,s benchmark limit, Greedy completes 15 of 15 trials
+and Randomized Greedy completes 39 of 45. Randomized restarts save two
+to five sets on the eight CLR and CYC inputs where both heuristics finish.
+Both branch-and-bound variants certify the five E optima. In Lyon,
+Grenoble, and Saint-\'Etienne, the minimum covers at a 7\,km radius use
+7, 6, and 9 sites, respectively.
 
 {\small\textbf{Keywords.} Minimum set cover, branch and bound, benchmarking, wireless coverage.}
 

@@ -149,14 +149,21 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{OR-Library benchmark}
+\begin{frame}{OR-Library benchmark completion}
   \centering
   \includegraphics[width=\linewidth,height=5.1cm,keepaspectratio]{figure/original-completion.png}\par
   \smallskip
   {\small \textbf{15 original inputs, 120 trials.} 30\,s and 512\,MiB per trial. DP has a 100,000-state cap.}\par
   \smallskip
-  {\small Greedy finishes in \textbf{15/15} trials and Randomized Greedy in \textbf{39/45}.}
+  {\small Greedy finishes in \textbf{15/15} trials and Randomized Greedy in \textbf{39/45}. Both B\&B variants prove all five E optima.}
 \end{frame}
+
+% \begin{frame}{Runtime and cover quality on OR-Library inputs}
+%   \centering
+%   \includegraphics[width=\linewidth,height=5.3cm,keepaspectratio]{figure/original-tradeoff.png}\par
+%   \smallskip
+%   {\small Both heuristics match the published E optima. On all eight CLR and CYC inputs where both finish, restarts save \textbf{2--5 sets} in the median. On CYC8, the cover drops from \textbf{385 to 380 sets} as solver time rises from 75.5\,ms to 3.37\,s.}
+% \end{frame}
 
 \begin{frame}{Solver trade-offs}
   \begin{columns}[T,onlytextwidth]
